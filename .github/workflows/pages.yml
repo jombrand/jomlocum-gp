@@ -13,9 +13,9 @@ jobs:
         with: { node-version: 22 }
       - run: cd web && npm ci && npm run build
         env:
-          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://zrfgvwlnnnfthlpajldr.supabase.co/functions/v1/api' }}
-          VITE_BOT_USERNAME: ${{ vars.VITE_BOT_USERNAME || 'JomLocumBot' }}
-          VITE_GROUP_USERNAME: ${{ vars.VITE_GROUP_USERNAME || 'MYGROUP_PLACEHOLDER' }}
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'https://dudelqxvosmmtcojgeys.supabase.co/functions/v1/api' }}
+          VITE_BOT_USERNAME: ${{ vars.VITE_BOT_USERNAME || 'GPLocumJomBot' }}
+          VITE_GROUP_USERNAME: ${{ vars.VITE_GROUP_USERNAME || 'malaysiaGP' }}
       - uses: actions/upload-pages-artifact@v3
         with: { path: web/dist }
   deploy:

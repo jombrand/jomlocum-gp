@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Clear the join-request backlog of @MYGROUP_PLACEHOLDER as YOUR admin account (bots can't see requests sent before the bot).
+"""Clear the join-request backlog of @malaysiaGP as YOUR admin account (bots can't see requests sent before the bot).
 
 Run on your own computer:
     pip install telethon
@@ -20,7 +20,7 @@ from telethon.tl.functions.messages import GetChatInviteImportersRequest, HideCh
 from telethon.tl.functions.users import GetFullUserRequest
 from telethon.tl.types import InputUserEmpty
 
-GROUP = "MYGROUP_PLACEHOLDER"
+GROUP = "malaysiaGP"
 SPAM = re.compile(r"(crypto|forex|btc|usdt|invest|profit|earn|loan|casino|bet|slot|promo|airdrop|bot\b|vip|signal|trader|binary|sugar|escort|xxx|onlyfans|followers|📈|💰|🎰|🔞)", re.I)
 LINK = re.compile(r"(https?://|t\.me/|@\w{5,}|www\.)", re.I)
 

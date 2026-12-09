@@ -1,14 +1,14 @@
 # Runbook · go-live in ~60 minutes
 
 ## 0. Accounts (owner)
-1. **BotFather**: `/newbot` → name "JomLocum", username e.g. `JomLocumBot` → copy token. `/setdomain` → your web domain (needed for the browser Login Widget). `/setjoingroups` Enable. `/setprivacy` **Disable** (bot must read posts in ✍️).
+1. **BotFather**: `/newbot` → name "JomLocum", username e.g. `GPLocumJomBot` → copy token. `/setdomain` → your web domain (needed for the browser Login Widget). `/setjoingroups` Enable. `/setprivacy` **Disable** (bot must read posts in ✍️).
 2. **Supabase**: new project, region **Singapore (ap-southeast-1)**. Note project ref + DB password.
 3. **Web host**: any static HTTPS host (cPanel, Cloudflare Pages, Netlify). Domain e.g. `app.jomlocum.my`.
 4. **Anthropic** API key (optional at first; without it moderation runs on rules only and uncertain posts go to `/queue`).
 
 ## 1. Telegram group settings (app only — no API for these)
-On @MYGROUP_PLACEHOLDER → Edit:
-- Group type: **Public**, link `MYGROUP_PLACEHOLDER` (anyone can view).
+On @malaysiaGP → Edit:
+- Group type: **Public**, link `malaysiaGP` (anyone can view).
 - **Approve new members: ON** (Join requests).
 - **Topics: ON**.
 - Permissions → Slow mode **30s**. Chat history for new members: **Visible**.
@@ -29,8 +29,8 @@ select vault.create_secret('<random 32+ chars>', 'cron_secret');
 
 ## 3. Function secrets + deploy
 ```bash
-supabase secrets set TG_BOT_TOKEN=... TG_BOT_USERNAME=JomLocumBot TG_WEBHOOK_SECRET=$(openssl rand -hex 24) \
-  TG_GROUP_ID=-100xxxxxxxxxx TG_GROUP_USERNAME=MYGROUP_PLACEHOLDER TG_ADMIN_IDS=<your tg id> \
+supabase secrets set TG_BOT_TOKEN=... TG_BOT_USERNAME=GPLocumJomBot TG_WEBHOOK_SECRET=$(openssl rand -hex 24) \
+  TG_GROUP_ID=-100xxxxxxxxxx TG_GROUP_USERNAME=malaysiaGP TG_ADMIN_IDS=<your tg id> \
   SESSION_SECRET=$(openssl rand -hex 32) CRON_SECRET=<same as vault cron_secret> \
   WEB_URL=https://app.jomlocum.my PRIVACY_URL=https://app.jomlocum.my/#/privacy \
   INTAKE_DRY_RUN=true ANTHROPIC_API_KEY=...
@@ -49,7 +49,7 @@ export TG_BOT_TOKEN=... TG_GROUP_ID=... DB_URL="$SUPABASE_DB_URL" TG_WEBHOOK_SEC
 deno run -A scripts/setup_telegram.ts            # dry run
 deno run -A scripts/setup_telegram.ts --apply    # topics, closes bot-only topics, pins rules, commands, menu button, webhook
 ```
-Existing topics you want to keep: pass `TOPIC_DENTIST=<thread id>` etc. (thread id = number in a message link `t.me/MYGROUP_PLACEHOLDER/<thread>/<msg>`).
+Existing topics you want to keep: pass `TOPIC_DENTIST=<thread id>` etc. (thread id = number in a message link `t.me/malaysiaGP/<thread>/<msg>`).
 BotFather → `/newapp` (optional) to list the Mini App; the menu button is already set by the script.
 
 ## 5. Web app

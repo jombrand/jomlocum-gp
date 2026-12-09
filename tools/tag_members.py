@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One-off: tag every @MYGROUP_PLACEHOLDER member who has not opened @JomLocumBot yet, so they get a notification
+"""One-off: tag every @malaysiaGP member who has not opened @GPLocumJomBot yet, so they get a notification
 (mentions reach people even when the group is muted). Runs as YOUR admin account: the bot cannot list members
 or tag people it has never seen, and Telegram has no @all.
 
@@ -18,8 +18,8 @@ from telethon.sync import TelegramClient
 from telethon.errors import FloodWaitError
 from telethon.tl.types import ChannelParticipantsAdmins
 
-GROUP = "MYGROUP_PLACEHOLDER"
-BOT = "JomLocumBot"
+GROUP = "malaysiaGP"
+BOT = "GPLocumJomBot"
 BATCH = 50
 GAP = 30
 HEAD = (f"📢 <b>Reminder: 1-minute setup</b>\n"

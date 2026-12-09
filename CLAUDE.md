@@ -1,6 +1,6 @@
-# CLAUDE.md · JomLocum GP (× @MYGROUP_PLACEHOLDER)
+# CLAUDE.md · JomLocum GP (× @malaysiaGP)
 
-Malaysian GP / medical-clinic locum marketplace + verified industry database. Telegram supergroup **@MYGROUP_PLACEHOLDER** (forum topics) + bot + **JomLocum** web app / Telegram Mini App act as ONE product with ONE identity (Telegram user). Owner: Simple Complex Ventures (SCV). Solo operator: Ame.
+Malaysian GP / medical-clinic locum marketplace + verified industry database. Telegram supergroup **@malaysiaGP** (forum topics) + bot + **JomLocum** web app / Telegram Mini App act as ONE product with ONE identity (Telegram user). Owner: Simple Complex Ventures (SCV). Solo operator: Ame.
 Forked 9 Dec 2026 from the dental JomLocum (jombrand/jomlocum, dental.locumjom.com); same architecture. Context + decisions: `docs/DECISIONS.md` (D-1…D-52 inherited; GP-specific from D-G1). Card/posting format: `docs/posting-rules.md`. Ops: `docs/RUNBOOK.md`.
 
 ## Output style (owner preference)

@@ -25,7 +25,7 @@ export const FIELD_PROMPT: Record<string, string> = {
 
 export const RATE_HINT = "Example rates: doctor RM40–80/hr or per session, MA RM20–35/hr, clinic assistant RM10–15/hr. The amount is your choice.";
 
-export const WELCOME = `Welcome to <b>JomLocum</b> – the medical locum and jobs service of Malaysia GP & Medical Locum (@MYGROUP_PLACEHOLDER).
+export const WELCOME = `Welcome to <b>JomLocum</b> – the medical locum and jobs service of Malaysia GP & Medical Locum (@malaysiaGP).
 
 Free for doctors, medical assistants, clinic assistants and clinics.
 • Find locum jobs near you

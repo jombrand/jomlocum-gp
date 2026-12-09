@@ -11,7 +11,7 @@ const phase = (Deno.args[0] ?? "probe") as Phase;
 const sql = postgres(env("DB_URL"), { prepare: false });
 const existingTopics = Object.fromEntries(TOPICS.flatMap((t) => { const v = Deno.env.get(`TOPIC_${t.key.toUpperCase()}`); return v ? [[t.key, Number(v)]] : []; }));
 const out = await runSetup(new Tg(env("TG_BOT_TOKEN")), sql as never, {
-  phase, groupId: Number(env("TG_GROUP_ID", "0")), groupUsername: env("TG_GROUP_USERNAME", "MYGROUP_PLACEHOLDER"),
+  phase, groupId: Number(env("TG_GROUP_ID", "0")), groupUsername: env("TG_GROUP_USERNAME", "malaysiaGP"),
   webhookUrl: env("WEBHOOK_URL"), webhookSecret: env("TG_WEBHOOK_SECRET"), webUrl: env("WEB_URL"), existingTopics,
 });
 console.log(JSON.stringify(out, null, 2));

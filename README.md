@@ -1,4 +1,4 @@
-# JomLocum × @MYGROUP_PLACEHOLDER
+# JomLocum × @malaysiaGP
 
 Free medical locum & jobs platform for Malaysia. The Telegram group stays the main channel; the bot and the JomLocum web app / Mini App sit on the same database, so both act as one.
 
@@ -13,7 +13,7 @@ Free medical locum & jobs platform for Malaysia. The Telegram group stays the ma
 
 ## Architecture
 ```
-Telegram @MYGROUP_PLACEHOLDER (public supergroup, topics, join approval)
+Telegram @malaysiaGP (public supergroup, topics, join approval)
  ├─ ✍️ Post Locum Job Listings · 💼 Post Hiring Ads (members) ──webhook──► fn bot ─► moderate (regex → Claude Haiku 5.5) ─► Postgres
  │                                                  └─► card → 🩺 / 🧑‍⚕️ / 🙋 / 📋 topic · raw deleted · poster DM / deep link
  ├─ join request ─► fn bot ─► screen ─► DM role + 🩺 captcha ─► approve/decline

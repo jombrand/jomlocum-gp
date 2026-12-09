@@ -20,8 +20,8 @@ Deno.test({ name: "setup group phase: General directory + legacy moved notice, i
     if (flood && method === "editMessageText")
       return new Response(JSON.stringify({ ok: false, error_code: 429, description: "Too Many Requests: retry after 0", parameters: { retry_after: 0 } }));
     const R: Record<string, unknown> = {
-      getMe: { id: 7, username: "JomLocumBot", can_read_all_group_messages: true },
-      getChat: { id: GID, title: "MDL", username: "MYGROUP_PLACEHOLDER", is_forum: true, join_by_request: true },
+      getMe: { id: 7, username: "GPLocumJomBot", can_read_all_group_messages: true },
+      getChat: { id: GID, title: "MDL", username: "malaysiaGP", is_forum: true, join_by_request: true },
       getChatAdministrators: [], getWebhookInfo: { url: "", pending_update_count: 0 },
       getChatMember: { status: "administrator", can_delete_messages: true, can_restrict_members: true, can_invite_users: true, can_pin_messages: true, can_manage_topics: true },
       createForumTopic: { message_thread_id: ++tid }, sendMessage: { message_id: ++mid },
@@ -29,7 +29,7 @@ Deno.test({ name: "setup group phase: General directory + legacy moved notice, i
     };
     return new Response(JSON.stringify({ ok: true, result: R[method] ?? true }));
   }) as typeof fetch;
-  const opts = { phase: "group" as const, groupId: GID, groupUsername: "MYGROUP_PLACEHOLDER", webhookUrl: "https://x/bot", webhookSecret: "s", webUrl: "https://app" };
+  const opts = { phase: "group" as const, groupId: GID, groupUsername: "malaysiaGP", webhookUrl: "https://x/bot", webhookSecret: "s", webUrl: "https://app" };
   const out = await runSetup(new Tg("1:T", f, 0), sql as never, opts);
   assert(out.ok, out.log.join("\n"));
   assert(calls.some((c) => c.method === "unhideGeneralForumTopic"));
@@ -117,7 +117,7 @@ Contact Dr Lim 012-345 6789`;
     const method = String(url).split("/").pop()!; const body = JSON.parse(String(init.body)); calls.push({ method, body });
     return new Response(JSON.stringify({ ok: true, result: method === "sendMessage" ? { message_id: ++mid } : true }));
   }) as typeof fetch;
-  const ctx = { sql, tg: new Tg("1:T", f, 0), env: { TG_GROUP_ID: GID, TG_BOT_USERNAME: "JomLocumBot", WEB_URL: "https://app", TG_ADMIN_IDS: [1] },
+  const ctx = { sql, tg: new Tg("1:T", f, 0), env: { TG_GROUP_ID: GID, TG_BOT_USERNAME: "GPLocumJomBot", WEB_URL: "https://app", TG_ADMIN_IDS: [1] },
     now: () => new Date("2026-12-07T10:00:00Z") } as any;
   const r = await runBackfillCards(ctx);
   assertEquals([r.processed, r.published, r.dup, r.incomplete, r.past, r.remaining], [4, 1, 1, 1, 1, 0], JSON.stringify(r));
@@ -152,7 +152,7 @@ Deno.test({ name: "D-42 resume_stuck: one continue DM per stuck person; skips 'N
     (990003, 'pending', ${sql.json({ payload: "apply_V9999" })}, now() - interval '2 hours')`;
   const calls: { method: string; body: any }[] = [];
   const f = (async (url: string, init: RequestInit) => { calls.push({ method: String(url).split("/").pop()!, body: JSON.parse(String(init.body)) }); return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } })); }) as typeof fetch;
-  const r = await resumeStuck({ sql, tg: new Tg("1:T", f, 0), env: { TG_BOT_USERNAME: "JomLocumBot" } } as any);
+  const r = await resumeStuck({ sql, tg: new Tg("1:T", f, 0), env: { TG_BOT_USERNAME: "GPLocumJomBot" } } as any);
   assertEquals(r.sent, 1);
   assertEquals(calls[0].body.chat_id, 990001);
   assert(calls[0].body.reply_markup.inline_keyboard[0][0].url.endsWith(`start=apply_${ref}`));
@@ -177,7 +177,7 @@ Deno.test({ name: "sweep: job filled → pending applications closed + applicant
   });
   const calls: { method: string; body: any }[] = [];
   const f = (async (url: string, init: RequestInit) => { calls.push({ method: String(url).split("/").pop()!, body: JSON.parse(String(init.body)) }); return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } })); }) as typeof fetch;
-  await setListingStatus({ sql, tg: new Tg("1:T", f, 0), env: { TG_BOT_USERNAME: "JomLocumBot", WEB_URL: "https://x.test/jl", TG_GROUP_ID: GID } } as any, ref, pid, "filled");
+  await setListingStatus({ sql, tg: new Tg("1:T", f, 0), env: { TG_BOT_USERNAME: "GPLocumJomBot", WEB_URL: "https://x.test/jl", TG_GROUP_ID: GID } } as any, ref, pid, "filled");
   assertEquals((await sql`select count(*)::int n from applications where listing_id = ${lid} and status = 'declined'`)[0].n, 2);
   const dms = calls.filter((c) => c.method === "sendMessage" && c.body.chat_id === 991002);
   assertEquals(dms.length, 1); assert(dms[0].body.text.includes("has been filled"));

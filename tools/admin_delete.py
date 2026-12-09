@@ -14,7 +14,7 @@ import getpass, sys, time, re
 from telethon.sync import TelegramClient
 from telethon.errors import FloodWaitError
 
-GROUP = "MYGROUP_PLACEHOLDER"
+GROUP = "malaysiaGP"
 
 def creds() -> tuple[int, str]:
     """API id/hash from env (set TG_API_ID / TG_API_HASH in this cmd window) or typed. Hidden prompts break Ctrl+V on Windows."""

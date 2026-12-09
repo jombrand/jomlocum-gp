@@ -8,14 +8,14 @@ so 🩺 / 🧑‍⚕️ / 📋 / 🙋 show only standard bot cards. Runs as YOUR
     python3 cleanup_forwards.py --only converted_keys.txt [--apply]
         # D-41: delete ONLY forwards that now have a card (or were duplicates); keys = "<unix time>,<sender id>" per line
 
-Matches ONLY: messages in those topics, sent by @JomLocumBot, that are forwards. Cards, pins and member posts are never touched.
+Matches ONLY: messages in those topics, sent by @GPLocumJomBot, that are forwards. Cards, pins and member posts are never touched.
 Reuses jomlocum_admin.session if you still have it. Delete that file when finished.
 """
 import getpass, sys, time, re
 from telethon.sync import TelegramClient
 from telethon.errors import FloodWaitError
 
-GROUP = "MYGROUP_PLACEHOLDER"
+GROUP = "malaysiaGP"
 BOT_ID = 9022126660
 TOPICS = {32603: "🩺 Doctor", 32605: "🧑‍⚕️ Clinic Assistant", 32610: "📋 Hiring", 32607: "🙋 Available"}
 

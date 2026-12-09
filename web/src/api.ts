@@ -1,7 +1,7 @@
 // API client. Session token minted by the api function from verified Telegram data; stored in localStorage.
 export const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "/api";
-export const BOT = (import.meta.env.VITE_BOT_USERNAME as string | undefined) ?? "JomLocumBot";
-export const GROUP = (import.meta.env.VITE_GROUP_USERNAME as string | undefined) ?? "MYGROUP_PLACEHOLDER";
+export const BOT = (import.meta.env.VITE_BOT_USERNAME as string | undefined) ?? "GPLocumJomBot";
+export const GROUP = (import.meta.env.VITE_GROUP_USERNAME as string | undefined) ?? "malaysiaGP";
 
 const KEY = "jl_token";
 export const token = { get: () => localStorage.getItem(KEY), set: (t: string) => localStorage.setItem(KEY, t), clear: () => localStorage.removeItem(KEY) };

@@ -4,7 +4,7 @@ export interface Env {
   TG_BOT_USERNAME: string;      // without @
   TG_WEBHOOK_SECRET: string;    // X-Telegram-Bot-Api-Secret-Token
   TG_GROUP_ID: number;          // supergroup chat id (-100…)
-  TG_GROUP_USERNAME: string;    // public group username, e.g. MYGROUP_PLACEHOLDER
+  TG_GROUP_USERNAME: string;    // public group username, e.g. malaysiaGP
   TG_ADMIN_IDS: number[];       // Telegram user ids allowed to /queue /approve /reject
   SESSION_SECRET: string;
   CRON_SECRET: string;
@@ -24,10 +24,10 @@ export function loadEnv(get: (k: string) => string | undefined = (k) => Deno.env
   };
   return {
     TG_BOT_TOKEN: req("TG_BOT_TOKEN"),
-    TG_BOT_USERNAME: get("TG_BOT_USERNAME") ?? "JomLocumBot",
+    TG_BOT_USERNAME: get("TG_BOT_USERNAME") ?? "GPLocumJomBot",
     TG_WEBHOOK_SECRET: req("TG_WEBHOOK_SECRET"),
     TG_GROUP_ID: Number(req("TG_GROUP_ID")),
-    TG_GROUP_USERNAME: get("TG_GROUP_USERNAME") ?? "MYGROUP_PLACEHOLDER",
+    TG_GROUP_USERNAME: get("TG_GROUP_USERNAME") ?? "malaysiaGP",
     TG_ADMIN_IDS: (get("TG_ADMIN_IDS") ?? "").split(",").filter(Boolean).map(Number),
     SESSION_SECRET: req("SESSION_SECRET"),
     CRON_SECRET: get("CRON_SECRET") ?? req("TG_WEBHOOK_SECRET"),

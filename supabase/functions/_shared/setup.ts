@@ -1,4 +1,4 @@
-// Telegram setup for @MYGROUP_PLACEHOLDER, runnable server-side (cron fn ?job=setup) so the bot token never leaves Supabase.
+// Telegram setup for @malaysiaGP, runnable server-side (cron fn ?job=setup) so the bot token never leaves Supabase.
 // Phases (cumulative, idempotent):
 //   probe  read-only: bot identity, group id (from @username), admins, bot rights, forum/join-request flags
 //   bot    + commands, menu button (Mini App), descriptions, webhook      (nothing visible in the group)
@@ -77,7 +77,7 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
   await tg.call("setMyCommands", { commands: [], scope: { type: "all_group_chats" } });
   await tg.call("setChatMenuButton", { menu_button: { type: "web_app", text: "JomLocum", web_app: { url: o.webUrl } } });
   await tg.call("setMyDescription", { description: "Free medical locum & jobs service for Malaysia. Find jobs near you, get alerts, post a job in one message." });
-  await tg.call("setMyShortDescription", { short_description: "Medical locums & jobs in Malaysia · @MYGROUP_PLACEHOLDER" });
+  await tg.call("setMyShortDescription", { short_description: "Medical locums & jobs in Malaysia · @malaysiaGP" });
   log.push("✔ commands, menu button, descriptions");
   const w = await tg.call("setWebhook", { url: o.webhookUrl, secret_token: o.webhookSecret, max_connections: 20,
     allowed_updates: ["message", "edited_message", "callback_query", "chat_join_request", "my_chat_member"] });
@@ -167,7 +167,7 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
   for (const [k, t] of Object.entries(TEMPLATES)) if (have.has(k)) await pin(k, tpl(t));
   // D-38: 🩺 / 🧑‍⚕️ / 📋 are view-only (closed to members, bot posts cards) → pin a signpost to the posting topic
   const ids = Object.fromEntries((await sql`select key, thread_id from tg_topics`).map((t) => [t.key, Number(t.thread_id)]));
-  const botName = (out.bot as { username?: string } | undefined)?.username ?? "JomLocumBot";
+  const botName = (out.bot as { username?: string } | undefined)?.username ?? "GPLocumJomBot";
   const nameOf = Object.fromEntries(TOPICS.map((t) => [t.key, t.name]));
   for (const [k, src] of [["doctor", "intake"], ["ca", "intake"], ["hiring", "hiring_post"]] as const)
     if (have.has(k) && ids[src]) await pin(k, viewOnlyNotice(`https://t.me/${o.groupUsername}/${ids[src]}`, nameOf[src], botName));
@@ -189,7 +189,7 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
         await sql`insert into app_kv values ('pin:support', ${sql.json({ message_id: m.result!.message_id })}) on conflict (key) do update set value = excluded.value`;
       } else log.push(`✖ support QR: ${m.description}`);
     }
-    const bot = (out.bot as { username?: string } | undefined)?.username ?? "JomLocumBot";
+    const bot = (out.bot as { username?: string } | undefined)?.username ?? "GPLocumJomBot";
     await pin("feedback", FEEDBACK_PIN.replace("{bot}", bot), fid,
       { inline_keyboard: [[{ text: "💬 Send feedback privately", url: `https://t.me/${bot}?start=fb` }]] });
     log.push("✔ feedback + support pinned");
@@ -197,7 +197,7 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
   log.push("✔ rules + how-to pinned");
   const topicIds = Object.fromEntries((await sql`select key, thread_id from tg_topics`).map((t) => [t.key, Number(t.thread_id)]));
   const link = (k: string) => `https://t.me/${o.groupUsername}/${topicIds[k]}`;
-  await pin("general", directory(link, (out.bot as { username?: string } | undefined)?.username ?? "JomLocumBot"), "general");
+  await pin("general", directory(link, (out.bot as { username?: string } | undefined)?.username ?? "GPLocumJomBot"), "general");
   const label = Object.fromEntries(TOPICS.map((t) => [t.key, t.name]));
   for (const c of legacy) if (topicIds[c.to]) await pin(`legacy:${c.id}`, movedNotice(link(c.to), label[c.to]), c.id);
   log.push(`✔ General directory pinned${legacy.length ? ` · moved notice in ${legacy.length} closed topic(s)` : ""}`);

@@ -16,7 +16,7 @@ const DB = Deno.env.get("TEST_DB_URL");
 const GROUP = -1001234567890;
 const ADMIN = 999;
 const env: Env = {
-  TG_BOT_TOKEN: "1:TEST", TG_BOT_USERNAME: "JomLocumBot", TG_WEBHOOK_SECRET: "s", TG_GROUP_ID: GROUP, TG_GROUP_USERNAME: "MYGROUP_PLACEHOLDER",
+  TG_BOT_TOKEN: "1:TEST", TG_BOT_USERNAME: "GPLocumJomBot", TG_WEBHOOK_SECRET: "s", TG_GROUP_ID: GROUP, TG_GROUP_USERNAME: "malaysiaGP",
   TG_ADMIN_IDS: [ADMIN], SESSION_SECRET: "sess", CRON_SECRET: "c", INTAKE_DRY_RUN: false, JOIN_DRY_RUN: false, WEB_URL: "https://app.test",
   PRIVACY_URL: "https://app.test/#/privacy", DB_URL: DB ?? "",
 };

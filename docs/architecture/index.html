@@ -64,7 +64,7 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band hero"><div class="in">
-<h1>JomLocum × @MYGROUP_PLACEHOLDER: one product, two doors</h1>
+<h1>JomLocum × @malaysiaGP: one product, two doors</h1>
 <p>Telegram stays the front door for non-tech users. The JomLocum web app / Mini App is the search-and-manage door. Both read and write the same Postgres database, so a post in the group is a job on the web, and an Apply on the web is a DM on Telegram.</p>
 <p class="s">Build status: repo done, 18 SQL + 16 unit + full e2e tests green. Not deployed yet. Mockups below use sample data.</p>
 </div></header>
@@ -96,13 +96,13 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 <rect x="720" y="170" width="262" height="230" rx="14" fill="var(--card)"/>
 <rect x="720" y="460" width="262" height="80" rx="14" fill="var(--card)"/>
 </g>
-<text x="36" y="58" class="t">Telegram @MYGROUP_PLACEHOLDER</text>
+<text x="36" y="58" class="t">Telegram @malaysiaGP</text>
 <text x="36" y="78" class="l">public view · join approval · topics</text>
 <text x="36" y="104" class="l">📌 Rules (admin)</text><text x="36" y="126" class="l">✍️ Post Locum Job Listings</text>
 <text x="36" y="148" class="l">🩺 Find Doctor Locum Jobs</text><text x="36" y="170" class="l">🧑‍⚕️ Find Clinic Assistant Locum Jobs</text>
 <text x="36" y="192" class="l">🙋 View Locum Listings</text><text x="36" y="214" class="l">💼 Post Hiring Ads (Medical)</text>
 <text x="36" y="236" class="l">📋 View Hiring Listings</text><text x="36" y="258" class="l">📅 Events · join screening</text>
-<text x="36" y="328" class="t">Bot DM @JomLocumBot</text><text x="36" y="350" class="l">consent · Find Jobs · Alerts</text><text x="36" y="370" class="l">Apply relay · My Listings · /queue</text>
+<text x="36" y="328" class="t">Bot DM @GPLocumJomBot</text><text x="36" y="350" class="l">consent · Find Jobs · Alerts</text><text x="36" y="370" class="l">Apply relay · My Listings · /queue</text>
 <text x="36" y="448" class="t">JomLocum web / Mini App</text><text x="36" y="470" class="l">Vite + React, static (GitHub Pages)</text><text x="36" y="490" class="l">Jobs · Post · My jobs · Alerts</text><text x="36" y="510" class="l">Events · Profile · Privacy</text>
 <text x="396" y="98" class="t">fn bot (webhook)</text><text x="396" y="120" class="l">intake → extract → moderate</text><text x="396" y="140" class="l">card render · join screening</text><text x="396" y="160" class="l">DM router · apply relay</text>
 <text x="396" y="348" class="t">fn api (REST)</text><text x="396" y="370" class="l">Telegram HMAC login → 7-day token</text><text x="396" y="390" class="l">search · post · apply · review</text>
@@ -283,14 +283,14 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 <h2>What I need from you: 4 accounts, 2 secrets, 10 taps</h2>
 <p class="mute">PM · I cannot sign up accounts for you: each needs your identity, email or phone verification, and the bot must be owned by your Telegram. Everything after sign-up I automate.</p>
 <table class="stack need"><thead><tr><th>Item</th><th>Who</th><th>What exactly</th><th>Time</th></tr></thead><tbody>
-<tr><td>1 · Telegram bot</td><td><span class="who you">You</span></td><td>Open @BotFather → /newbot → name <b>JomLocum</b>, username e.g. <b>JomLocumBot</b>. Then /setprivacy → Disable. Keep the token; you paste it into Supabase in step 2, never into chat.</td><td>3 min</td></tr>
+<tr><td>1 · Telegram bot</td><td><span class="who you">You</span></td><td>Open @BotFather → /newbot → name <b>JomLocum</b>, username e.g. <b>GPLocumJomBot</b>. Then /setprivacy → Disable. Keep the token; you paste it into Supabase in step 2, never into chat.</td><td>3 min</td></tr>
 <tr><td>2 · Supabase</td><td><span class="who you">You</span></td><td>Sign up at supabase.com (use "Continue with GitHub"). Account → Access Tokens → Generate. Enter it in the secure form I open (I never see it in chat).</td><td>3 min</td></tr>
 <tr><td></td><td><span class="who me">Me</span></td><td>Create project (Singapore), schema, 176 regions, 3 functions, Vault, cron jobs, generated secrets (webhook, session, cron).</td><td>auto</td></tr>
 <tr><td>3 · Secrets</td><td><span class="who you">You</span></td><td>In Supabase → Edge Functions → Secrets, paste <code>TG_BOT_TOKEN</code> and (optional) <code>ANTHROPIC_API_KEY</code>.</td><td>2 min</td></tr>
 <tr><td>4 · GitHub</td><td><span class="who you">You</span></td><td>Create an empty repo named <b>jomlocum</b> (private OK). Tell me its name.</td><td>1 min</td></tr>
 <tr><td></td><td><span class="who me">Me</span></td><td>Push code, CI, deploy web app to GitHub Pages (free HTTPS).</td><td>auto</td></tr>
 <tr><td>5 · Anthropic (optional)</td><td><span class="who you">You</span></td><td>console.anthropic.com → API key → paste into Supabase secrets. Without it: rules-only moderation, unsure posts go to /queue. Cost ≈ RM5–15/month.</td><td>3 min</td></tr>
-<tr><td>6 · Group settings</td><td><span class="who you">You</span></td><td>Telegram app only (no API): Public link MYGROUP_PLACEHOLDER · Approve new members ON · Topics ON · Slow mode 30s · add bot as admin (delete, ban, invite, pin, manage topics).</td><td>5 min</td></tr>
+<tr><td>6 · Group settings</td><td><span class="who you">You</span></td><td>Telegram app only (no API): Public link malaysiaGP · Approve new members ON · Topics ON · Slow mode 30s · add bot as admin (delete, ban, invite, pin, manage topics).</td><td>5 min</td></tr>
 <tr><td></td><td><span class="who me">Me</span></td><td>Detect group id and your admin id automatically, create/close topics, pin rules, set commands, menu button, webhook. Dry-run first.</td><td>auto</td></tr>
 <tr><td>7 · Legal call</td><td><span class="who you">You</span></td><td>Confirm D-18: complete group posts publish with consent by conduct (PDP Regulations 2013 reg.3). Yes / no.</td><td>1 min</td></tr>
 <tr><td>8 · Domain (later)</td><td><span class="who you">You</span></td><td>Optional <b>jomlocum.my</b> (≈RM60–100/yr, MYNIC reseller). Needed only for "Log in with Telegram" in a normal browser; the Mini App works without it.</td><td>later</td></tr>
@@ -307,7 +307,7 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vert
 
 <section class="band" id="next"><div class="in">
 <div class="grid">
-<div class="card"><h3>Next 3 actions (you)</h3><ol class="steps"><li>BotFather: create JomLocumBot, privacy Disable.</li><li>Supabase sign-up + access token into my secure form.</li><li>Empty GitHub repo <b>jomlocum</b>.</li></ol></div>
+<div class="card"><h3>Next 3 actions (you)</h3><ol class="steps"><li>BotFather: create GPLocumJomBot, privacy Disable.</li><li>Supabase sign-up + access token into my secure form.</li><li>Empty GitHub repo <b>jomlocum</b>.</li></ol></div>
 <div class="card"><h3>Risks</h3><ol class="steps"><li>D-18 consent by conduct not yet legally confirmed (PDPA 2010 s.6).</li><li>Intake accuracy on real posts unproven: 3-day dry run, eval ≥90% before live.</li><li>Member pushback on deleted raw posts: announce + pin rules first.</li></ol></div>
 <div class="card"><h3>KPIs affected</h3><ol class="steps"><li>Time to first applicant (target &lt; 2 h).</li><li>Fill rate of V listings (target ≥ 40%).</li><li>Verified profiles (APC/KKM/SSM) — the monetisation asset.</li><li>Spam removed / week, false positives &lt; 2%.</li></ol></div>
 </div>

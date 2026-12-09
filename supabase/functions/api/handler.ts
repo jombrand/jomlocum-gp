@@ -119,7 +119,7 @@ async function route(ctx: Ctx, req: Request, m: string, path: string, q: URLSear
     if (b.segment) {
       const role = SEGMENT_ROLE[b.segment];
       if (!role) throw new HttpError(400, "Unknown role.");
-      if (p.role && p.role !== role && p.onboarded_at) throw new HttpError(400, "Send us a message with /feedback in @JomLocumBot to change your role.");
+      if (p.role && p.role !== role && p.onboarded_at) throw new HttpError(400, "Send us a message with /feedback in @GPLocumJomBot to change your role.");
       await sql`update profiles set role = ${role}::user_role, segment = ${b.segment}::segment where id = ${p.id}`;
     }
     if (b.complete) {
