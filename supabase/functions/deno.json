@@ -1,0 +1,9 @@
+{
+  "compilerOptions": { "strict": true, "lib": ["deno.window"] },
+  "tasks": {
+    "test": "deno test -A tests/",
+    "check": "deno check bot/index.ts api/index.ts cron/index.ts"
+  },
+  "fmt": { "lineWidth": 130 },
+  "lint": { "rules": { "exclude": ["no-explicit-any"] } }
+}

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JomLocum Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical, exact, founder-facing blueprint; short sentences.
+   IDEA: a clinic's treatment plan — chart on top, then each tooth/step with who does it.
+   PICTURE: one system map (Telegram ↔ functions ↔ Postgres) then real-size phone mockups.
+   COLOUR and TYPE: Telegram blue #2a9fd6 dominant, enamel white, deep navy ink, coral accent; Plus Jakarta Sans.
+   LAYOUT: full-width bands; map first, flows, mockups as phone rows, checklist last. */
+:root{color-scheme:light dark;--bg:light-dark(#f7fbfd,#0c1820);--card:light-dark(#fff,#132430);--ink:light-dark(#0e2433,#e6f1f7);--mute:light-dark(#557080,#93aebd);--line:light-dark(#d6e4ec,#24404f);--tg:#2a9fd6;--tgd:light-dark(#1d7fb0,#5cc0ef);--co:#ff6b57;--ok:#1aa37a;--chat:light-dark(#dfeef6,#0f2230);--bub:light-dark(#fff,#1b3242);--me:light-dark(#e2f7cf,#24452e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px;text-wrap:balance}
+h3{font-size:17px;margin:0 0 6px}p{margin:0 0 12px;max-width:70ch}.mute{color:var(--mute)}small,.s{font-size:13px}
+.hero{background:var(--tg);color:#fff}.hero p{color:#e8f6fd}
+nav.scroll{display:flex;gap:8px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--card)}
+nav a{color:var(--tgd);text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;font-size:14px;white-space:nowrap}nav a:hover{background:var(--chat)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}code{overflow-wrap:anywhere;font-family:"JetBrains Mono",monospace;font-size:13px}html{scroll-padding-top:72px}
+.map{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:18px}
+.map svg{display:block;width:100%;min-width:760px;height:auto}
+.map text{font-family:"Plus Jakarta Sans",sans-serif;fill:var(--ink)}.map .t{font-weight:800;font-size:15px}.map .l{font-size:12px;fill:var(--mute)}.map .a{font-size:11.5px;fill:var(--tgd);font-weight:600}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+ol.steps{margin:0;padding-left:20px}ol.steps li{margin:0 0 6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chat);color:var(--tgd);margin-right:4px}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:700}
+.phones{display:flex;gap:20px;overflow-x:auto;padding:6px 2px 18px;scroll-snap-type:x mandatory}
+.ph{flex:none;width:286px;scroll-snap-align:start}.ph .cap{font-weight:700;margin:0 0 8px;font-size:14px}
+.fr{border:9px solid light-dark(#1c2a33,#000);border-radius:30px;height:560px;overflow:hidden;background:var(--chat);display:flex;flex-direction:column;font-size:13px;line-height:1.4}
+.bar{background:var(--card);padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;display:flex;gap:8px;align-items:center;font-size:13.5px}
+.av{width:28px;height:28px;border-radius:50%;background:var(--tg);color:#fff;display:grid;place-items:center;font-size:12px;flex:none}
+.body{flex:1;overflow:auto;padding:10px;display:flex;flex-direction:column;gap:8px}
+.b{background:var(--bub);border-radius:12px;padding:8px 10px;max-width:92%;box-shadow:0 1px 1px #0002}.b.me{background:var(--me);align-self:flex-end}
+.kb{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px}.kb span{background:light-dark(#ffffffcc,#24404f);border-radius:8px;text-align:center;padding:6px 4px;font-weight:600;color:var(--tgd);font-size:12px}.kb .w{grid-column:1/-1}
+.topic{display:flex;gap:10px;align-items:center;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}.topic b{display:block;font-size:13.5px}.topic i{font-style:normal;color:var(--mute);font-size:12px}
+.lock{margin-left:auto;font-size:11px;color:var(--mute);white-space:nowrap}
+.app{background:var(--bg)}.app .body{gap:8px}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:11.5px;margin:0 4px 4px 0;background:var(--card)}.chip.on{background:var(--tg);color:#fff;border-color:var(--tg)}
+.job{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}.job .r{display:flex;justify-content:space-between;gap:6px}.job .rm{font-weight:800;white-space:nowrap}
+.st{font-size:11px;font-weight:700;color:var(--ok)}.st.f{color:var(--co)}
+.btn{display:block;text-align:center;background:var(--tg);color:#fff;border-radius:10px;padding:9px;font-weight:700}.btn.o{background:transparent;color:var(--tgd);border:1px solid var(--tg)}
+.fld{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 9px}.fld i{display:block;font-style:normal;font-size:11px;color:var(--mute)}
+.tab{display:flex;border-top:1px solid var(--line);background:var(--card)}.tab span{flex:1;text-align:center;padding:8px 0;font-size:11px;color:var(--mute)}.tab .on{color:var(--tg);font-weight:700}
+.need td:first-child{font-weight:700;white-space:nowrap}.who{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap}.you{background:#ffe3de;color:#a1301f}.me{background:#d9f0fb;color:#14628a}
+.cp{float:right;font:600 13px inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:44px}
+.cp:focus-visible,nav a:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.lane{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x mandatory}
+.st2{flex:none;width:250px;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.st2 .n{display:flex;gap:8px;align-items:center;font-weight:800;font-size:14.5px;line-height:1.25}.st2 .n i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;background:var(--tg);color:#fff;display:grid;place-items:center;font-size:13px}
+.st2.c .n i{background:var(--co)}
+.where{font-size:11.5px;font-weight:700;color:var(--mute)}
+.scr{background:var(--chat);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.4;flex:1}
+.lanehd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:26px 0 8px}.lanehd h3{font-size:20px;margin:0}
+.arrow{align-self:center;color:var(--mute);font-size:20px;flex:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band hero"><div class="in">
+<h1>JomLocum × @MYGROUP_PLACEHOLDER: one product, two doors</h1>
+<p>Telegram stays the front door for non-tech users. The JomLocum web app / Mini App is the search-and-manage door. Both read and write the same Postgres database, so a post in the group is a job on the web, and an Apply on the web is a DM on Telegram.</p>
+<p class="s">Build status: repo done, 18 SQL + 16 unit + full e2e tests green. Not deployed yet. Mockups below use sample data.</p>
+</div></header>
+
+<nav class="scroll" aria-label="Sections"><a href="#map">System map</a><a href="#journeys">User journeys</a><a href="#flows">Flows</a><a href="#data">Data model</a><a href="#telegram">Telegram mockups</a><a href="#web">Web wireframes</a><a href="#need">What I need from you</a><a href="#next">Next actions</a></nav>
+
+<section class="band" id="map"><div class="in">
+<h2>System map: no server, three functions, one database</h2>
+<p class="mute">Lead Dev · Supabase Singapore (PDPA data residency friendly). Every arrow is HTTPS. RLS deny-all: only the functions touch data.</p>
+<div class="map scroll"><svg viewBox="0 0 1000 560" role="img" aria-label="Architecture: Telegram group, bot DM and web app talk to three Supabase edge functions, which share one Postgres database">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2a9fd6"/></marker></defs>
+<g fill="none" stroke="#2a9fd6" stroke-width="2" marker-end="url(#ar)">
+<path d="M262 120H378"/><path d="M378 150H262" stroke-dasharray="5 4"/>
+<path d="M262 345C320 345 330 160 378 160"/>
+<path d="M262 470C320 470 330 370 378 370"/>
+<path d="M602 120C660 120 660 240 718 240"/><path d="M602 370C660 370 660 300 718 300"/>
+<path d="M718 500H602"/><path d="M602 505C660 505 660 370 718 360"/>
+<path d="M602 95C650 95 670 80 718 80"/>
+<path d="M380 520C300 520 300 380 262 365" stroke-dasharray="5 4"/>
+</g>
+<g stroke="var(--line)" stroke-width="1.5">
+<rect x="20" y="30" width="242" height="245" rx="14" fill="var(--card)"/>
+<rect x="20" y="300" width="242" height="95" rx="14" fill="var(--card)"/>
+<rect x="20" y="420" width="242" height="115" rx="14" fill="var(--card)"/>
+<rect x="380" y="70" width="222" height="110" rx="14" fill="var(--chat)"/>
+<rect x="380" y="320" width="222" height="100" rx="14" fill="var(--chat)"/>
+<rect x="380" y="455" width="222" height="90" rx="14" fill="var(--chat)"/>
+<rect x="720" y="40" width="262" height="80" rx="14" fill="var(--card)"/>
+<rect x="720" y="170" width="262" height="230" rx="14" fill="var(--card)"/>
+<rect x="720" y="460" width="262" height="80" rx="14" fill="var(--card)"/>
+</g>
+<text x="36" y="58" class="t">Telegram @MYGROUP_PLACEHOLDER</text>
+<text x="36" y="78" class="l">public view · join approval · topics</text>
+<text x="36" y="104" class="l">📌 Rules (admin)</text><text x="36" y="126" class="l">✍️ Post Locum Job Listings</text>
+<text x="36" y="148" class="l">🩺 Find Doctor Locum Jobs</text><text x="36" y="170" class="l">🧑‍⚕️ Find Clinic Assistant Locum Jobs</text>
+<text x="36" y="192" class="l">🙋 View Locum Listings</text><text x="36" y="214" class="l">💼 Post Hiring Ads (Medical)</text>
+<text x="36" y="236" class="l">📋 View Hiring Listings</text><text x="36" y="258" class="l">📅 Events · join screening</text>
+<text x="36" y="328" class="t">Bot DM @JomLocumBot</text><text x="36" y="350" class="l">consent · Find Jobs · Alerts</text><text x="36" y="370" class="l">Apply relay · My Listings · /queue</text>
+<text x="36" y="448" class="t">JomLocum web / Mini App</text><text x="36" y="470" class="l">Vite + React, static (GitHub Pages)</text><text x="36" y="490" class="l">Jobs · Post · My jobs · Alerts</text><text x="36" y="510" class="l">Events · Profile · Privacy</text>
+<text x="396" y="98" class="t">fn bot (webhook)</text><text x="396" y="120" class="l">intake → extract → moderate</text><text x="396" y="140" class="l">card render · join screening</text><text x="396" y="160" class="l">DM router · apply relay</text>
+<text x="396" y="348" class="t">fn api (REST)</text><text x="396" y="370" class="l">Telegram HMAC login → 7-day token</text><text x="396" y="390" class="l">search · post · apply · review</text>
+<text x="396" y="482" class="t">fn cron</text><text x="396" y="504" class="l">*/15 expiry · alerts · card edits</text><text x="396" y="524" class="l">daily APC check · calendar</text>
+<text x="736" y="70" class="t">Claude Haiku 5.5</text><text x="736" y="92" class="l">moderation, redacted text only</text>
+<text x="736" y="198" class="t">Postgres 16 (Supabase SG)</text>
+<text x="736" y="224" class="l">profiles · orgs · verifications</text><text x="736" y="246" class="l">listings · slots · applications</text><text x="736" y="268" class="l">reviews · alerts · events</text><text x="736" y="290" class="l">consent_log (append-only)</text><text x="736" y="312" class="l">moderation_log · audit_log</text><text x="736" y="334" class="l">orders (SST + e-Invoice, Phase 3)</text><text x="736" y="362" class="l">rules in triggers · RLS deny-all</text><text x="736" y="382" class="l">money = bigint sen</text>
+<text x="736" y="490" class="t">pg_cron + pg_net</text><text x="736" y="512" class="l">secrets in Vault</text>
+<text x="272" y="112" class="a">webhook</text><text x="272" y="168" class="a">cards, deletes</text>
+<text x="272" y="418" class="a">HTTPS + login</text><text x="616" y="160" class="a">SQL</text><text x="616" y="345" class="a">SQL</text>
+<text x="620" y="490" class="a">every 15 min</text><text x="626" y="74" class="a">JSON</text><text x="276" y="540" class="a">alert DMs</text>
+</svg></div>
+</div></section>
+
+<section class="band" id="journeys"><div class="in">
+<h2>User journeys: what each side sees, step by step</h2>
+<p class="mute">UI/UX · sample data. Everything happens in Telegram except the one-time details form and the optional app screens. Scroll each lane sideways.</p>
+<div class="legend"><span class="tag">Telegram group</span><span class="tag">Bot DM</span><span class="tag">JomLocum app / Mini App</span></div>
+<div class="lanehd"><h3>🩺 Doctor / Clinic Assistant looking for work</h3><span class="mute s">7 steps · first job in about 5 minutes</span></div>
+<div class="lane"><div class="st2 "><div class="n"><i>1</i>Join the group</div><div class="where">Telegram · join request</div><div class="scr"><div class="b">Hi! You asked to join Malaysia Medical. Which best describes you?</div><div class="kb"><span>Doctor</span><span>Clinic Assistant</span><span>Clinic</span><span>Supplier</span></div><div class="b">Last step: tap the tooth.</div><div class="kb"><span>🩺</span><span>🍎</span></div><div class="b">✅ Approved</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 "><div class="n"><i>2</i>Browse jobs, no scrolling</div><div class="where">Telegram group topics</div><div class="scr"><div class="b"><b>🩺 DENTIST LOCUM</b> · V0123<br><b>🟢 OPEN</b><br>📍 Puchong, Selangor<br>📅 Sat 12 Dec · 9 AM–6 PM<br>💰 RM40/hr or 40%<div class="kb"><span>✋ Apply</span><span>🔎 More</span></div></div><div class="s mute">Topics: 🩺 Find Doctor Locum Jobs · 🧑‍⚕️ Find Clinic Assistant Locum Jobs · 📋 View Hiring Listings · #selangor hashtags</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 "><div class="n"><i>3</i>Verify details (one time)</div><div class="where">JomLocum app · menu button</div><div class="scr"><div class="fld"><i>Full name</i>Dr Aina Rahman</div><div class="fld"><i>Role + years</i>☑ Doctor · 6 yrs ☑ Clinic owner · 2 yrs</div><div class="fld"><i>MMC no.</i>12345 → admin check</div><div class="fld"><i>Workplace · phone · email</i>Klinik Aina · 012-… · aina@…</div><span class="btn">Submit and continue</span></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 "><div class="n"><i>4</i>Get matching jobs by DM</div><div class="where">Bot DM · alerts</div><div class="scr"><div class="b">🔔 New job matches your alert (Selangor · doctor)<br><b>V0123</b> · Puchong · Sat 12 Dec · RM40/hr</div><div class="kb"><span class="w">✋ Apply</span></div><div class="s mute">Max 5 a day. Home-state alert created at sign-up; add district or minimum rate in the app.</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 "><div class="n"><i>5</i>Apply in one tap</div><div class="where">Bot DM or app</div><div class="scr"><div class="b me">✋ Apply</div><div class="b">Checking your APC… ✅ valid to Dec 2027.<br>Sent to the clinic. You get their contact if they accept.</div><div class="job"><b>My jobs</b><div class="mute">V0123 · Applied</div></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 "><div class="n"><i>6</i>Accepted: contacts swapped</div><div class="where">Bot DM</div><div class="scr"><div class="b">✅ Klinik Senyum accepted you for <b>V0123</b>.<br>Contact: Dr Lim · @drlim · 012-xxx xxxx</div><div class="s mute">Your number goes only to this clinic.</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 "><div class="n"><i>7</i>Rate after the job</div><div class="where">Bot DM</div><div class="scr"><div class="b">How was Klinik Senyum (V0123)?</div><div class="kb"><span>⭐1</span><span>⭐2</span><span>⭐3</span><span>⭐4</span><span class="w">⭐⭐⭐⭐⭐ 5</span></div><div class="s mute">Comments checked by admin before showing.</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 "><div class="n"><i>+</i>Offer yourself</div><div class="where">✍️ Post Locum Job Listings</div><div class="scr"><div class="b me">Dr Aina available 20 Dec PJ/KL, RM45/hr</div><div class="b"><b>🙋 DENTIST AVAILABLE</b> · A0012<br>👤 Dr Aina ✅ APC verified</div><div class="s mute">Lands in 🙋 View Locum Listings for clinics.</div></div></div></div>
+<div class="lanehd"><h3>🏥 Clinic owner / job poster</h3><span class="mute s">post to first applicant: minutes, not days</span></div>
+<div class="lane"><div class="st2 c"><div class="n"><i>1</i>Join as clinic</div><div class="where">Telegram · join request</div><div class="scr"><div class="b">Which best describes you?</div><div class="kb"><span>Doctor</span><span>Clinic Assistant</span><span style="outline:2px solid var(--co)">Clinic</span><span>Supplier</span></div><div class="b">✅ Approved. Post jobs in ✍️ Post Locum Job Listings or 💼 Post Hiring Ads (Medical).</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 c"><div class="n"><i>2</i>Post in any format</div><div class="where">✍️ Post Locum Job Listings / 💼 Post Hiring Ads</div><div class="scr"><div class="b me">need locum dr sat 12/12 9-6 puchong rm40/hr klinik senyum pm dr lim 012-xxxxxxx</div><div class="s mute">Or the app: Post form with buttons for role, state, dates, rate.</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 c"><div class="n"><i>3</i>Bot fixes &amp; publishes</div><div class="where">Group + bot DM</div><div class="scr"><div class="b">Dr Lim, your post is live as <b>V0123</b> ✅<div class="kb"><span class="w">📋 Manage applicants</span></div></div><div class="s mute">Raw post deleted, phone removed. Missing rate or date? Bot DMs 1-tap buttons first.</div><div class="b"><b>🩺 DENTIST LOCUM</b> · V0123 · 🟢 OPEN</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 c"><div class="n"><i>4</i>Applicants arrive by DM</div><div class="where">Bot DM</div><div class="scr"><div class="b">👤 <b>Dr Aina</b> applied for V0123<br>Doctor · 6 yrs · APC ✅ · MMC ✓ · ⭐ 4.9</div><div class="kb"><span>✅ Accept</span><span>❌ Decline</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 c"><div class="n"><i>5</i>Review all applicants</div><div class="where">JomLocum app · My jobs</div><div class="scr"><div class="job"><div class="r"><b>V0123 · Puchong</b><span class="st">🟢 OPEN</span></div><div class="mute">3 applicants</div></div><div class="job">Dr Aina · APC ✅ · ⭐ 4.9<div class="kb"><span>Accept</span><span>Decline</span></div></div><div class="kb"><span>Mark filled</span><span>Cancel</span></div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 c"><div class="n"><i>6</i>Filled: card updates itself</div><div class="where">Group topic</div><div class="scr"><div class="b"><b>🩺 DENTIST LOCUM</b> · V0123<br><b>🔴 FILLED</b><div class="kb"><span class="w">🔎 See open jobs</span></div></div><div class="s mute">Same card edited, never reposted. Alerts stop.</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 c"><div class="n"><i>7</i>Rate the locum</div><div class="where">Bot DM</div><div class="scr"><div class="b">How was Dr Aina (V0123)?</div><div class="kb"><span>⭐3</span><span>⭐4</span><span class="w">⭐⭐⭐⭐⭐ 5</span></div><div class="s mute">Ratings build trust for both sides.</div></div></div><span class="arrow" aria-hidden="true">→</span><div class="st2 c"><div class="n"><i>+</i>Need a locum fast?</div><div class="where">🙋 View Locum Listings</div><div class="scr"><div class="b"><b>🙋 DENTIST AVAILABLE</b> · A0012<br>📍 Petaling Jaya · 📅 Sun 20 Dec<br>💰 RM45/hr<div class="kb"><span class="w">📩 Contact this locum</span></div></div></div></div></div>
+<p class="s mute">Rules behind the scenes: APC must cover the job dates (Medical Act 1971); phone numbers move only after Accept (PDPA 2010 s.6–s.8); students and GAP graduates are never offered as practising doctors.</p>
+</div></section>
+
+<section class="band" id="flows" style="background:var(--card)"><div class="in">
+<h2>Four flows that solve the three pains</h2>
+<p class="mute">PM · each flow is already coded and covered by the e2e test.</p>
+<div class="grid">
+<div class="card"><span class="tag">Clinic finds locum</span><h3>Post in any format → standard card</h3><ol class="steps">
+<li>Member types a messy post in ✍️.</li><li>Bot pulls role, date, time, area, rate, clinic, contact.</li><li>Regex filter, then Claude: approve, reject (R1–R10) or admin queue.</li><li>Missing field → "Finish my post" buttons in DM.</li><li>Card goes to the right topic; raw post deleted; phones stripped.</li></ol></div>
+<div class="card"><span class="tag">Locum gets notified</span><h3>Alerts by role + area + min rate</h3><ol class="steps">
+<li>Sign-up auto-creates an alert for home state.</li><li>Add more: district, min RM, role.</li><li>New card → matching locums get a DM (max 5/day).</li><li>Tap ✋ Apply in the DM or card.</li></ol></div>
+<div class="card"><span class="tag">No more scrolling</span><h3>Find Jobs in 2 taps</h3><ol class="steps">
+<li>Hashtags on every card (#selangor #dec2026).</li><li>Bot 🔎 Find Jobs: role → state → list.</li><li>Web: filter role, type, state, district, date; sort by rate.</li><li>Status edits in place: 🟢 OPEN → 🔴 FILLED.</li></ol></div>
+<div class="card"><span class="tag">No spam</span><h3>Join screening + strikes</h3><ol class="steps">
+<li>Join request → name/bio spam check.</li><li>DM: pick role + tap-the-🩺 captcha → auto-approve.</li><li>Only ✍️ is open; bot deletes anything off-topic.</li><li>3 strikes (spam, patient data, abuse) → ban.</li></ol></div>
+</div>
+<h3 style="margin-top:24px">Apply relay (contact privacy)</h3>
+<p>Locum taps Apply → APC check in DB → clinic gets DM with Accept / Decline → on Accept both receive each other's phone and @username → after the last date both get a 1–5 star review prompt. Numbers never appear on public cards (PDPA 2010 s.6, s.7).</p>
+</div></section>
+
+<section class="band" id="data"><div class="in">
+<h2>Data model: verified, consented, ready to sell reach (not rows)</h2>
+<p class="mute">DB Architect · 25 tables. Suppliers get targeted reach through consented segments; raw data is never sold (PDPA 2010 s.6, s.8).</p>
+<table class="stack"><thead><tr><th>Group</th><th>Tables</th><th>Key rules</th></tr></thead><tbody>
+<tr><td>People</td><td>profiles, orgs, org_members, verifications</td><td>One Telegram id = one person. MMC/APC, KKM Act 586, SSM checked by admin. APC expiry downgrades nightly.</td></tr>
+<tr><td>Jobs</td><td>listings, listing_slots, applications, reviews</td><td>Refs V/P/A never reused. Doctor apply needs APC covering the dates. Students/GAP cannot be offered as practising doctors (Act 804).</td></tr>
+<tr><td>Reach</td><td>saved_searches, alert_deliveries, events</td><td>Max 5 alert DMs per user per day. Events admin-approved.</td></tr>
+<tr><td>Trust</td><td>moderation_log, risk_flags, banned_tg_users, join_requests</td><td>Every AI call logged. Flags internal only (Defamation Act 1957).</td></tr>
+<tr><td>Compliance</td><td>privacy_notices, consent_log, audit_log</td><td>3 separate opt-ins; marketing + third-party default OFF; append-only log. Self-serve export / delete.</td></tr>
+<tr><td>Revenue (Phase 3)</td><td>orders</td><td>MYR in sen, SST 8% field, LHDN e-Invoice UIN / QR fields ready.</td></tr>
+</tbody></table>
+</div></section>
+
+<section class="band" id="telegram" style="background:var(--card)"><div class="in">
+<h2>Telegram mockups: what members see</h2>
+<p class="mute">UI/UX · sample data. Scroll sideways for more.</p>
+<div class="phones">
+<div class="ph"><p class="cap">1 · Group topics</p><div class="fr"><div class="bar"><div class="av">MD</div>Malaysia Medical · 4.2k members</div>
+<div class="topic"><div class="av">📌</div><div><b>Rules &amp; How to Post</b><i>Pinned: post format + privacy</i></div><span class="lock">🔒 admin</span></div>
+<div class="topic"><div class="av">✍️</div><div><b>Post Locum Job Listings</b><i>Any format, bot tidies it</i></div><span class="lock">members</span></div>
+<div class="topic"><div class="av">🩺</div><div><b>Find Doctor Locum Jobs</b><i>V0123 · Puchong · RM40/hr</i></div><span class="lock">🔒 bot</span></div>
+<div class="topic"><div class="av">🧑‍⚕️</div><div><b>Find Clinic Assistant Locum Jobs</b><i>V0124 · Ipoh · RM100/day</i></div><span class="lock">🔒 bot</span></div>
+<div class="topic"><div class="av">🙋</div><div><b>View Locum Listings</b><i>A0012 · Dr Aina available · PJ</i></div><span class="lock">🔒 bot</span></div>
+<div class="topic"><div class="av">💼</div><div><b>Post Hiring Ads (Medical)</b><i>Any format, bot tidies it</i></div><span class="lock">members</span></div>
+<div class="topic"><div class="av">📋</div><div><b>View Hiring Listings</b><i>P0031 · Full-time doctor, JB</i></div><span class="lock">🔒 bot</span></div>
+<div class="topic"><div class="av">📅</div><div><b>Medical Events</b><i>Upcoming: 3 this month</i></div><span class="lock">🔒 bot</span></div>
+<div class="body"></div></div></div>
+
+<div class="ph"><p class="cap">2 · Messy post → card</p><div class="fr"><div class="bar"><div class="av">🩺</div>Find Doctor Locum Jobs</div><div class="body">
+<div class="b me s">need locum dr this sat 12/12 9-6 puchong rm40/hr or 40% klinik senyum pm dr lim 012-xxxxxxx</div>
+<div class="b"><b>🩺 DENTIST LOCUM</b> · <code>V0123</code><br><b>🟢 OPEN</b><br><br>🏥 Klinik Senyum ✅<br>📍 Puchong, Petaling, Selangor<br>📅 Sat 12 Dec 2026 · 9:00 AM–6:00 PM<br>💰 RM40/hr or 40% (whichever is higher)<br>👤 Contact: Dr Lim<br><br><span style="color:var(--tgd)">#locum #doctor #selangor #petaling #dec2026 #v0123</span>
+<div class="kb"><span>✋ Apply</span><span>🔎 More jobs</span></div></div>
+<div class="s mute" style="text-align:center">raw post deleted · phone removed</div>
+</div></div></div>
+
+<div class="ph"><p class="cap">3 · Bot onboarding</p><div class="fr"><div class="bar"><div class="av">JL</div>JomLocum Bot</div><div class="body">
+<div class="b">Welcome to JomLocum. Free locum jobs for doctors and Clinic Assistants in Malaysia.<br><br>Step 1 of 3 · We store your Telegram name and role to match you with jobs. <u>Privacy notice (EN/BM)</u></div>
+<div class="kb"><span class="w">✅ I agree</span></div>
+<div class="b">You are a…</div>
+<div class="kb"><span>🩺 Doctor</span><span>🧑‍⚕️ Clinic Assistant</span><span>🏥 Clinic</span><span>📦 Supplier</span><span class="w">🎓 Student / GAP</span></div>
+<div class="b me">🩺 Doctor</div>
+<div class="b">Which state do you work in?</div>
+<div class="kb"><span>Selangor</span><span>KL</span><span>Johor</span><span>Penang</span><span class="w">More states…</span></div>
+</div></div></div>
+
+<div class="ph"><p class="cap">4 · Alert + Apply relay</p><div class="fr"><div class="bar"><div class="av">JL</div>JomLocum Bot</div><div class="body">
+<div class="b">🔔 New job matches your alert (Selangor · doctor)<br><b>V0123</b> · Puchong · Sat 12 Dec · RM40/hr</div>
+<div class="kb"><span class="w">✋ Apply</span></div>
+<div class="b me">✋ Apply</div>
+<div class="b">Sent to the clinic. You'll get their contact if they accept.</div>
+<div class="b" style="border-left:3px solid var(--co)">(clinic side) <b>Dr Aina</b> applied for V0123 · APC ✅ 2027 · ⭐ 4.9<div class="kb"><span>✅ Accept</span><span>❌ Decline</span></div></div>
+<div class="b">✅ Accepted. Contact: Dr Lim · @drlim · 012-xxx xxxx</div>
+</div></div></div>
+
+<div class="ph"><p class="cap">5 · Join screening</p><div class="fr"><div class="bar"><div class="av">JL</div>JomLocum Bot</div><div class="body">
+<div class="b">Hi! You asked to join Malaysia Medical. Which best describes you?</div>
+<div class="kb"><span>Doctor</span><span>Clinic Assistant</span><span>Clinic</span><span>Supplier</span><span class="w">None of these</span></div>
+<div class="b me">Clinic Assistant</div>
+<div class="b">Last step: tap the tooth.</div>
+<div class="kb"><span>🩺</span><span>🍎</span><span>🚗</span><span>🐱</span></div>
+<div class="b me">🩺</div>
+<div class="b">✅ Approved. Post jobs in ✍️ Post Locum Job Listings. Spam = 3 strikes then ban.</div>
+</div></div></div>
+</div>
+</div></section>
+
+<section class="band" id="web"><div class="in">
+<h2>JomLocum web / Mini App wireframes</h2>
+<p class="mute">UI/UX · opens inside Telegram (menu button) with zero login, or in a browser with "Log in with Telegram".</p>
+<div class="phones">
+<div class="ph"><p class="cap">Verify details (gate)</p><div class="fr app"><div class="bar">Verify your details</div><div class="body">
+<div class="fld"><i>Full name (as registered)</i>Dr Aina Rahman</div>
+<div class="job">☑ 🩺 Doctor · Years <b>6</b></div><div class="job">☐ 🧑‍⚕️ Clinic Assistant</div><div class="job">☑ 🏥 Clinic owner · Years <b>2</b></div><div class="job">☐ 📦 Supplier</div>
+<div class="fld"><i>MMC registration no.</i>12345</div>
+<div class="fld"><i>Current workplace</i>Klinik Aina, Bangi</div>
+<div class="fld"><i>Phone · Email</i>012-345 6789 · aina@example.my</div>
+<span class="btn">Submit and continue</span>
+</div><div class="tab"><span>Jobs</span><span class="on">Post</span><span>My jobs</span><span>Alerts</span><span>Me</span></div></div></div>
+
+<div class="ph"><p class="cap">Jobs (filter + sort)</p><div class="fr app"><div class="bar">JomLocum</div><div class="body">
+<div><span class="chip on">Doctor</span><span class="chip">Clinic Assistant</span><span class="chip on">Locum</span><span class="chip">Hiring</span><span class="chip">Selangor ▾</span><span class="chip">Any district ▾</span><span class="chip">Sort: rate ▾</span></div>
+<div class="job"><div class="r"><b>Klinik Senyum ✅</b><span class="rm">RM40/hr</span></div><div class="mute">Puchong · Sat 12 Dec</div><span class="st">🟢 OPEN</span> · <code>V0123</code></div>
+<div class="job"><div class="r"><b>Medical Care Kota D'sara</b><span class="rm">45%</span></div><div class="mute">Petaling Jaya · Sun 13 Dec</div><span class="st">🟢 OPEN</span> · <code>V0125</code></div>
+<div class="job"><div class="r"><b>Smile Studio Shah Alam</b><span class="rm">RM350/day</span></div><div class="mute">Shah Alam · 19–20 Dec</div><span class="st">🟢 OPEN</span> · <code>V0127</code></div>
+<div class="job"><div class="r"><b>Klinik Gigi Bangi</b><span class="rm">RM35/hr</span></div><div class="mute">Bangi · Fri 11 Dec</div><span class="st f">🔴 FILLED</span> · <code>V0119</code></div>
+</div><div class="tab"><span class="on">Jobs</span><span>Post</span><span>My jobs</span><span>Alerts</span><span>Me</span></div></div></div>
+
+<div class="ph"><p class="cap">Job detail</p><div class="fr app"><div class="bar">← V0123</div><div class="body">
+<div class="job"><b style="font-size:15px">Doctor locum · Puchong</b><div class="mute">Klinik Senyum ✅ · ⭐ 4.8 (12)</div></div>
+<div class="fld"><i>Dates</i>Sat 12 Dec 2026 · 9:00 AM–6:00 PM</div>
+<div class="fld"><i>Rate</i>RM40/hr or 40% (whichever is higher)</div>
+<div class="fld"><i>Area</i>Puchong, Petaling, Selangor</div>
+<div class="fld"><i>Requirements</i>Own loupes preferred</div>
+<div class="fld"><i>Contact</i>Dr Lim · shared after the clinic accepts</div>
+<span class="btn">✋ Apply</span><span class="btn o">Share to Telegram</span>
+</div><div class="tab"><span class="on">Jobs</span><span>Post</span><span>My jobs</span><span>Alerts</span><span>Me</span></div></div></div>
+
+<div class="ph"><p class="cap">Post a job (clinic)</p><div class="fr app"><div class="bar">Post a job</div><div class="body">
+<div><span class="chip on">Locum</span><span class="chip">Permanent</span><span class="chip">I'm available</span></div>
+<div><span class="chip on">Doctor</span><span class="chip">Clinic Assistant</span></div>
+<div class="fld"><i>Clinic</i>Klinik Senyum</div>
+<div class="fld"><i>State · District · Area</i>Selangor · Petaling · Puchong</div>
+<div class="fld"><i>Date + time</i>12 Dec 2026 · 09:00–18:00 <span style="color:var(--tgd)">+ add date</span></div>
+<div class="fld"><i>Rate (number required)</i>RM 40 · per hour · or 40 %</div>
+<div class="fld"><i>Contact name</i>Dr Lim</div>
+<span class="btn">Publish to Telegram + web</span>
+</div><div class="tab"><span>Jobs</span><span class="on">Post</span><span>My jobs</span><span>Alerts</span><span>Me</span></div></div></div>
+
+<div class="ph"><p class="cap">My jobs (clinic manages)</p><div class="fr app"><div class="bar">My jobs</div><div class="body">
+<div class="job"><div class="r"><b>V0123 · Puchong</b><span class="st">🟢 OPEN</span></div><div class="mute">3 applicants</div></div>
+<div class="job"><div class="r"><span>Dr Aina · APC ✅ · ⭐ 4.9</span></div><div class="kb"><span>Accept</span><span>Decline</span></div></div>
+<div class="job"><div class="r"><span>Dr Raj · APC ✅ · new</span></div><div class="kb"><span>Accept</span><span>Decline</span></div></div>
+<div class="kb"><span>Mark filled</span><span>Cancel</span><span class="w">Edit post</span></div>
+<div class="job"><div class="r"><b>V0119 · Bangi</b><span class="st f">🔴 FILLED</span></div><div class="mute">Rate Dr Aina ☆☆☆☆☆</div></div>
+</div><div class="tab"><span>Jobs</span><span>Post</span><span class="on">My jobs</span><span>Alerts</span><span>Me</span></div></div></div>
+
+<div class="ph"><p class="cap">Alerts</p><div class="fr app"><div class="bar">My alerts</div><div class="body">
+<div class="job"><div class="r"><b>Doctor · Selangor</b><span class="st">ON</span></div><div class="mute">Any district · min RM35/hr</div></div>
+<div class="job"><div class="r"><b>Doctor · KL</b><span class="st">ON</span></div><div class="mute">Kepong · any rate</div></div>
+<span class="btn o">+ New alert</span>
+<div class="s mute">Max 5 job DMs a day. Pause any time.</div>
+</div><div class="tab"><span>Jobs</span><span>Post</span><span>My jobs</span><span class="on">Alerts</span><span>Me</span></div></div></div>
+
+<div class="ph"><p class="cap">Profile + verification</p><div class="fr app"><div class="bar">Me</div><div class="body">
+<div class="job"><b>Dr Aina</b> · Doctor (GP)<div class="mute">Selangor · 6 yrs · ⭐ 4.9 (8)</div></div>
+<div class="fld"><i>Roles</i>Doctor · 6 yrs · Clinic owner · 2 yrs</div>
+<div class="fld"><i>MMC no. · APC expiry</i>12345 · 31 Dec 2027 <span class="st">✅ verified</span></div>
+<div class="fld"><i>Phone (shared only after accept)</i>Shared via Telegram ✅</div>
+<div class="fld"><i>Consents</i>Service ✅ · Marketing ☐ · Partners ☐</div>
+<span class="btn o">Export my data</span><span class="btn o" style="color:var(--co);border-color:var(--co)">Delete my account</span>
+</div><div class="tab"><span>Jobs</span><span>Post</span><span>My jobs</span><span>Alerts</span><span class="on">Me</span></div></div></div>
+</div>
+</div></section>
+
+<section class="band" id="need" style="background:var(--card)"><div class="in">
+<h2>What I need from you: 4 accounts, 2 secrets, 10 taps</h2>
+<p class="mute">PM · I cannot sign up accounts for you: each needs your identity, email or phone verification, and the bot must be owned by your Telegram. Everything after sign-up I automate.</p>
+<table class="stack need"><thead><tr><th>Item</th><th>Who</th><th>What exactly</th><th>Time</th></tr></thead><tbody>
+<tr><td>1 · Telegram bot</td><td><span class="who you">You</span></td><td>Open @BotFather → /newbot → name <b>JomLocum</b>, username e.g. <b>JomLocumBot</b>. Then /setprivacy → Disable. Keep the token; you paste it into Supabase in step 2, never into chat.</td><td>3 min</td></tr>
+<tr><td>2 · Supabase</td><td><span class="who you">You</span></td><td>Sign up at supabase.com (use "Continue with GitHub"). Account → Access Tokens → Generate. Enter it in the secure form I open (I never see it in chat).</td><td>3 min</td></tr>
+<tr><td></td><td><span class="who me">Me</span></td><td>Create project (Singapore), schema, 176 regions, 3 functions, Vault, cron jobs, generated secrets (webhook, session, cron).</td><td>auto</td></tr>
+<tr><td>3 · Secrets</td><td><span class="who you">You</span></td><td>In Supabase → Edge Functions → Secrets, paste <code>TG_BOT_TOKEN</code> and (optional) <code>ANTHROPIC_API_KEY</code>.</td><td>2 min</td></tr>
+<tr><td>4 · GitHub</td><td><span class="who you">You</span></td><td>Create an empty repo named <b>jomlocum</b> (private OK). Tell me its name.</td><td>1 min</td></tr>
+<tr><td></td><td><span class="who me">Me</span></td><td>Push code, CI, deploy web app to GitHub Pages (free HTTPS).</td><td>auto</td></tr>
+<tr><td>5 · Anthropic (optional)</td><td><span class="who you">You</span></td><td>console.anthropic.com → API key → paste into Supabase secrets. Without it: rules-only moderation, unsure posts go to /queue. Cost ≈ RM5–15/month.</td><td>3 min</td></tr>
+<tr><td>6 · Group settings</td><td><span class="who you">You</span></td><td>Telegram app only (no API): Public link MYGROUP_PLACEHOLDER · Approve new members ON · Topics ON · Slow mode 30s · add bot as admin (delete, ban, invite, pin, manage topics).</td><td>5 min</td></tr>
+<tr><td></td><td><span class="who me">Me</span></td><td>Detect group id and your admin id automatically, create/close topics, pin rules, set commands, menu button, webhook. Dry-run first.</td><td>auto</td></tr>
+<tr><td>7 · Legal call</td><td><span class="who you">You</span></td><td>Confirm D-18: complete group posts publish with consent by conduct (PDP Regulations 2013 reg.3). Yes / no.</td><td>1 min</td></tr>
+<tr><td>8 · Domain (later)</td><td><span class="who you">You</span></td><td>Optional <b>jomlocum.my</b> (≈RM60–100/yr, MYNIC reseller). Needed only for "Log in with Telegram" in a normal browser; the Mini App works without it.</td><td>later</td></tr>
+</tbody></table>
+<h3 style="margin-top:22px">Running cost at launch</h3>
+<table class="stack"><thead><tr><th>Item</th><th>Plan</th><th style="text-align:right">RM / month</th></tr></thead><tbody>
+<tr><td>Supabase</td><td>Free tier (500 MB DB, 500k function calls). Pro later at US$25.</td><td style="text-align:right">0</td></tr>
+<tr><td>GitHub Pages</td><td>Free static hosting</td><td style="text-align:right">0</td></tr>
+<tr><td>Claude Haiku 5.5</td><td>≈ 3k posts/month × ~1k tokens</td><td style="text-align:right">5–15</td></tr>
+<tr><td>Telegram Bot API</td><td>Free</td><td style="text-align:right">0</td></tr>
+</tbody></table>
+<p class="s mute">Free-tier Supabase pauses after 7 days with no traffic; the 15-minute cron keeps it awake. Estimates, verify on each vendor's pricing page.</p>
+</div></section>
+
+<section class="band" id="next"><div class="in">
+<div class="grid">
+<div class="card"><h3>Next 3 actions (you)</h3><ol class="steps"><li>BotFather: create JomLocumBot, privacy Disable.</li><li>Supabase sign-up + access token into my secure form.</li><li>Empty GitHub repo <b>jomlocum</b>.</li></ol></div>
+<div class="card"><h3>Risks</h3><ol class="steps"><li>D-18 consent by conduct not yet legally confirmed (PDPA 2010 s.6).</li><li>Intake accuracy on real posts unproven: 3-day dry run, eval ≥90% before live.</li><li>Member pushback on deleted raw posts: announce + pin rules first.</li></ol></div>
+<div class="card"><h3>KPIs affected</h3><ol class="steps"><li>Time to first applicant (target &lt; 2 h).</li><li>Fill rate of V listings (target ≥ 40%).</li><li>Verified profiles (APC/KKM/SSM) — the monetisation asset.</li><li>Spam removed / week, false positives &lt; 2%.</li></ol></div>
+</div>
+</div></section>
+</body></html>

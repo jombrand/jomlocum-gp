@@ -1,0 +1,16 @@
+# PII — never commit (CLAUDE.md: data handling)
+data/
+ChatExport_*
+*.zip
+eval/raw/
+# build/deps
+node_modules/
+web/dist/
+.env
+.env.*
+!.env.example
+supabase/.temp/
+.DS_Store
+*.bundle
+for_owner/
+__pycache__/
