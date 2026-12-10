@@ -15,7 +15,8 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 ## Done 10 Dec
 - Supabase PAT replaced (account-wide, sees Dentopia 1 + jomlocum-gp). Function secrets set (random TG_WEBHOOK_SECRET / SESSION_SECRET / CRON_SECRET; values only in Supabase + vault).
 - Migrations 0001 → seed → 0002 … 0019. 34 tables, RLS on all, 0 policies.
-- setup probe ✔ · bot ✔ (webhook, commands, menu) · group PARTIAL: 10 topics created (tg_topics), rules + templates + view-only pins done.
+- setup probe ✔ · bot ✔ (webhook, commands, menu) · group ✔ except DuitNow QR (needs Pages): 10 topics, rules, templates, view-only, feedback, General directory pinned.
+- D-53/D-54 ported from dental (no admin verification; job provider + applicant verify; disclaimer; privacy v3). Migration 0020 applied, functions redeployed, rules pin edited in place.
 - selftest ✔ (10 cases, dry run, Telegram stubbed). Fixed dental fixture in selftest hiring case.
 
 ## Open (owner)
@@ -28,8 +29,11 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 
 ## Open (Claude, after owner 1)
 - Re-run pages workflow (`gh api -X POST repos/jombrand/jomlocum-gp/actions/workflows/pages.yml/dispatches -f ref=main`), check site.
-- Re-run `post "setup&phase=group"` → finishes DuitNow QR (photo URL = WEB_URL/duitnow.jpg; hangs → 546 while site is down), feedback pin, General directory. Idempotent (app_kv pin:*). May need 1–2 runs (150 s pg_net timeout).
+- Re-run `post "setup&phase=group"` → only the DuitNow QR is left (photo URL = WEB_URL/duitnow.jpg). Idempotent (app_kv pin:*).
 - `post selftest`.
+
+## Sync with dental
+GP mirrors dental decisions. Dental repo jombrand/jomlocum (read-only clone: `git clone https://github.com/jombrand/jomlocum`). Last synced: D-54 (dental 0bf6cc1, branch claude/magical-allen-seksps). Port = `git diff` → `patch -p1 -F3` → fix rejects + MDC→MMC, DSA→CA/MA, dental→medical, Dental Act→Medical Act 1971.
 
 ## How to operate
 Same as dental: `source scripts/ops.sh` → `q`, `post`, `deploy`. Ask before live-group posts (after initial setup), bulk deletes, member data.
