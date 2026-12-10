@@ -4,12 +4,10 @@ import { Field, Notice } from "../ui";
 import type { Session } from "../App";
 
 const ROLE_LABEL: Record<Role, string> = { doctor: "Doctor", ma: "Medical Assistant", ca: "Clinic Assistant", clinic: "Clinic owner", supplier: "Supplier" };
-const VERIF: Record<Role, [string, string][]> = {
+// D-53: personal registration numbers are self-declared (no admin check) and shown to job providers when you apply.
+// Clinic / company SSM and KKM numbers are edited in the organisation section above.
+const REG: Partial<Record<Role, [string, string][]>> = {
   doctor: [["apc", "APC number (Annual Practising Certificate)"]],
-  ca: [],
-  ma: [],
-  clinic: [["kkm_reg", "KKM registration (Act 586)"], ["ssm", "SSM number"]],
-  supplier: [["ssm", "SSM number"]],
 };
 
 export default function Profile({ s }: { s: Session }) {
@@ -21,10 +19,11 @@ export default function Profile({ s }: { s: Session }) {
   const [org, setOrg] = useState({ name: me.org?.name ?? "", phone: me.org?.phone ?? "", email: me.org?.email ?? "", ssm_no: me.org?.ssm_no ?? "", kkm_reg_no: me.org?.kkm_reg_no ?? "", supplier_category: me.org?.supplier_category ?? "",
     address: me.org?.address ?? "", website: me.org?.website ?? "" });
   const [consent, setConsent] = useState({ marketing: !!me.consent.marketing, third_party_sharing: !!me.consent.third_party_sharing });
-  const [v, setV] = useState({ kind: "", number: "", expiry: "" });
+  const [v, setV] = useState({ kind: "", number: "" });
   const [msg, setMsg] = useState<{ k: "ok" | "error"; t: string } | null>(null);
   const set = (p: Partial<typeof f>) => setF((x) => ({ ...x, ...p }));
-  const verifKinds = [...new Map(roles.flatMap((r) => VERIF[r]).map((x) => [x[0], x])).values()];
+  const regKinds = roles.flatMap((r) => REG[r] ?? []);
+  const current: Record<string, string | null | undefined> = { apc: me.apc_no, ca_cert: me.ca_cert_no };
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault(); setMsg(null);
@@ -35,16 +34,16 @@ export default function Profile({ s }: { s: Session }) {
       setMsg({ k: "ok", t: "Saved." });
     } catch (e) { setMsg({ k: "error", t: (e as Error).message }); }
   };
-  const verify = async () => {
+  const saveReg = async () => {
     setMsg(null);
-    try { await api("/verifications", { method: "POST", body: v }); await s.refresh(); setMsg({ k: "ok", t: "Submitted. Our admin checks it against the official register (usually within 2 working days)." }); }
+    try { await api("/verifications", { method: "POST", body: v }); await s.refresh(); setV({ kind: "", number: "" }); setMsg({ k: "ok", t: "Saved. Shown to clinics when you apply." }); }
     catch (e) { setMsg({ k: "error", t: (e as Error).message }); }
   };
 
   return (
     <form className="card form" onSubmit={save}>
       <h2>Your profile</h2>
-      <p className="muted small">Signed in as {me.display_name}{me.tg_username ? ` (@${me.tg_username})` : ""} · Verification: <b>{me.verification_status}</b>
+      <p className="muted small">Signed in as {me.display_name}{me.tg_username ? ` (@${me.tg_username})` : ""}
         {me.rating_count ? ` · ⭐ ${Number(me.rating_avg).toFixed(1)} (${me.rating_count})` : ""}</p>
 
       <fieldset><legend>My details</legend>
@@ -90,20 +89,20 @@ export default function Profile({ s }: { s: Session }) {
 
       <fieldset><legend>Optional privacy choices</legend>
         <label className="check"><input type="checkbox" checked={consent.marketing} onChange={(e) => setConsent({ ...consent, marketing: e.target.checked })} /> Send me news about medical events and offers</label>
-        <label className="check"><input type="checkbox" checked={consent.third_party_sharing} onChange={(e) => setConsent({ ...consent, third_party_sharing: e.target.checked })} /> Share my name, role and area with verified medical suppliers and event organisers. Never my phone or email.</label>
+        <label className="check"><input type="checkbox" checked={consent.third_party_sharing} onChange={(e) => setConsent({ ...consent, third_party_sharing: e.target.checked })} /> Share my name, role and area with medical suppliers and event organisers. Never my phone or email.</label>
       </fieldset>
       {msg && <Notice kind={msg.k}>{msg.t}</Notice>}
       <button className="btn wide">Save</button>
 
-      {verifKinds.length > 0 && me.verification_status !== "verified" && (
-        <fieldset><legend>Add more proof ✓</legend>
-          <p className="muted small">Verified members get a ✓ badge and are shown first to clinics.</p>
+      {regKinds.length > 0 && (
+        <fieldset><legend>Registration numbers (optional)</legend>
+          <p className="muted small">Shown to the clinic when you apply, so they can check it themselves. JomLocum does not verify it.</p>
+          {regKinds.map(([k, l]) => current[k] ? <p key={k} className="small">{l}: <b>{current[k]}</b></p> : null)}
           <div className="grid3">
-            <select value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })}><option value="">Document…</option>{verifKinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            <select value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })}><option value="">Number type…</option>{regKinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
             <input placeholder="Number" value={v.number} onChange={(e) => setV({ ...v, number: e.target.value })} />
-            {v.kind === "apc" && <input type="date" aria-label="APC expiry" value={v.expiry} onChange={(e) => setV({ ...v, expiry: e.target.value })} />}
           </div>
-          <button type="button" className="btn ghost" disabled={!v.kind || !v.number} onClick={verify}>Submit for verification</button>
+          <button type="button" className="btn ghost" disabled={!v.kind || !v.number} onClick={saveReg}>Save number</button>
         </fieldset>
       )}
       <p className="small"><a href="#/privacy">Download or delete my data</a> · <button type="button" className="link" onClick={s.signOut}>Sign out</button></p>

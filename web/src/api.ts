@@ -36,7 +36,7 @@ export interface Region { id: number; level: 1 | 2; parent_id: number | null; na
 export interface Me {
   tg_user_id: number; tg_username?: string; display_name?: string; full_name?: string; phone?: string; email?: string;
   role?: "doctor" | "ca" | "ma" | "clinic" | "supplier"; segment?: string; specialty?: string; years_experience?: number; bio?: string;
-  home_region_id?: number; apc_expiry?: string; verification_status: string; rating_avg?: string; rating_count: number;
+  home_region_id?: number; apc_expiry?: string; verification_status: string; apc_no?: string | null; ca_cert_no?: string | null; rating_avg?: string; rating_count: number;
   onboarded: boolean; is_admin: boolean; consent: Record<string, boolean>; org: any;
   roles: { role: Role; years: number }[]; workplace?: string | null; mdc_no?: string | null; details_complete: boolean;
 }

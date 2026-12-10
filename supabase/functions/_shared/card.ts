@@ -98,10 +98,9 @@ export function renderCard(l: CardListing): string {
   lines.push(`<b>${STATUS[l.status] ?? l.status.toUpperCase()}</b>`);
   lines.push("");
   if (l.kind !== "available") {
-    const v = l.clinic_verified ? " ✅" : "";
-    lines.push(`🏥 ${esc(l.clinic_name ?? "Clinic name on request")}${v}`);
+    lines.push(`🏥 ${esc(l.clinic_name ?? "Clinic name on request")}`);
   } else {
-    lines.push(`👤 ${esc(l.contact_name ?? "Locum")}${l.poster_verified ? " ✅ APC verified" : ""}`);
+    lines.push(`👤 ${esc(l.contact_name ?? "Locum")}`);
   }
   if (l.specialty) lines.push(`🎓 ${esc(l.specialty)}`);
   lines.push(`📍 ${esc(place(l) || "Location to confirm")}`);

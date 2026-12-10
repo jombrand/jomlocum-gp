@@ -37,7 +37,7 @@ export async function memberCommand(ctx: Ctx, adminId: number, cmd: string, arg:
     const joins = await ctx.sql`select status, created_at, reasons from join_requests where tg_user_id = ${t.tg} order by created_at desc limit 3`;
     const [ban] = await ctx.sql`select reason, created_at banned_at from banned_tg_users where tg_user_id = ${t.tg}`;
     const lines = [`<b>👤 ${esc(t.name)}</b> · <code>${t.tg}</code>`];
-    if (p) lines.push(`Roles: ${esc((p.roles ?? [p.role]).filter(Boolean).join(", ") || "—")}`, `Verification: ${p.verification_status ?? "—"}`,
+    if (p) lines.push(`Roles: ${esc((p.roles ?? [p.role]).filter(Boolean).join(", ") || "—")}`,
       `Strikes: ${p.strikes} · Listings: ${p.listings} · Applications: ${p.applications}`, `Started bot: ${p.tg_started_bot ? "yes" : "no"} · Onboarded: ${p.onboarded_at ? "yes" : "no"}`);
     else lines.push("Not known to the bot yet (never posted or opened the bot).");
     if (ban) lines.push(`⛔ Banned ${new Date(ban.banned_at).toISOString().slice(0, 10)}: ${esc(ban.reason ?? "")}`);

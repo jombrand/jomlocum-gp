@@ -37,7 +37,7 @@ export function JobCard({ l, onOpen }: { l: Listing; onOpen: () => void }) {
         <span className={`tag t-${l.role_needed}`}>{ROLE[l.role_needed]} · {KIND[l.kind]}</span>
         {l.status !== "open" ? <Badge status={l.status} /> : <span className="muted small">{ago(l.posted_at)}</span>}
       </div>
-      <h3>{l.kind === "available" ? (l.contact_name ?? "Locum available") : (l.clinic_name ?? "Clinic")}{(l.clinic_verified || (l.kind === "available" && l.poster_verified)) && <span className="ok" title="Verified"> ✓</span>}</h3>
+      <h3>{l.kind === "available" ? (l.contact_name ?? "Locum available") : (l.clinic_name ?? "Clinic")}</h3>
       <p className="rate">{rate(l)}</p>
       <p className="muted">📍 {place(l) || "Location TBC"}</p>
       {l.slots?.length > 0 && (() => {   // show the next upcoming date, not one that has already passed

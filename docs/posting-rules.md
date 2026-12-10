@@ -30,7 +30,7 @@ Missing → bot asks with buttons. Phone numbers, links and emails are removed (
 <b>🩺 DENTIST LOCUM</b> · <code>V0123</code>
 <b>🟢 OPEN</b>
 
-🏥 Klinik Senyum ✅          (✅ = clinic verified)
+🏥 Klinik Senyum
 📍 Puchong, Petaling, Selangor          (area, district, state; duplicates dropped)
 📅 Sat 12 Dec 2026 · 9:00 AM–6:00 PM
       Sun 13 Dec 2026 · Full day        (max 6 lines, then "+N more dates")
@@ -45,7 +45,7 @@ Missing → bot asks with buttons. Phone numbers, links and emails are removed (
 ```
 Clinic Assistant: header `🧑‍⚕️ Clinic Assistant LOCUM`. Permanent: `💼 HIRING · DENTIST|Clinic Assistant`, date line `📅 Permanent / part-time`, tag `#hiring`.
 ### D2 Available
-Header `🙋 DENTIST|Clinic Assistant AVAILABLE`, first line `👤 <name> ✅ APC verified`, button `📩 Contact this locum` (clinics only).
+Header `🙋 AVAILABLE TO WORK · DOCTOR|MEDICAL ASSISTANT|CLINIC ASSISTANT`, first line `👤 <name>`, button `📩 Contact this locum` (clinics only).
 ### D3 Event
 ```
 <b>📅 MEDICAL EVENT</b> · <code>E0001</code>

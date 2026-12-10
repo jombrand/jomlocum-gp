@@ -165,7 +165,7 @@ async function route(ctx: Ctx, req: Request, m: string, path: string, q: URLSear
     const p = await me(ctx, req);
     return await sql`select l.ref, l.status, l.kind, l.role_needed, l.clinic_name, l.posted_at, l.expires_at, l.missing_fields,
         coalesce((select json_agg(json_build_object('id', a.id, 'status', a.status, 'message', a.message, 'created_at', a.created_at, 'slot_date', a.slot_date,
-            'name', pr.display_name, 'segment', pr.segment, 'verified', pr.verification_status = 'verified', 'rating_avg', pr.rating_avg,
+            'name', pr.display_name, 'segment', pr.segment, 'mdc_no', pr.mdc_reg_no, 'apc_no', pr.apc_no, 'ca_cert_no', pr.ca_cert_no, 'rating_avg', pr.rating_avg,
             'rating_count', pr.rating_count, 'years_experience', pr.years_experience, 'specialty', pr.specialty,
             'has_cv', pr.cv_file_id is not null,
             'phone', case when a.status in ('accepted','completed') then pr.phone end,
@@ -286,7 +286,7 @@ async function route(ctx: Ctx, req: Request, m: string, path: string, q: URLSear
     return { ref: e.ref, status: "pending_review" };
   }
 
-  // ── verification (number-based; admin checks MMC / KKM / SSM registers)
+  // ── registration numbers (D-53): self-declared, saved straight to the profile / org and passed to job providers. No admin check, no queue.
   if (path === "/verifications" && m === "POST") {
     const p = await meConsented(ctx, req);
     const kinds: Record<string, string[]> = { doctor: ["apc"], ca: [], ma: [], clinic: ["kkm_reg", "ssm"], supplier: ["ssm"] };
@@ -300,10 +300,12 @@ async function route(ctx: Ctx, req: Request, m: string, path: string, q: URLSear
       if (!o) throw new HttpError(400, "Add your clinic or company first.");
       orgId = o.id;
     }
-    await sql`insert into verifications (profile_id, org_id, kind, number, expiry) values (${orgId ? null : p.id}, ${orgId}, ${b.kind}, ${String(b.number)}, ${b.expiry || null})`;
-    if (!orgId) await sql`update profiles set verification_status = 'pending' where id = ${p.id} and verification_status <> 'verified'`;
-    else await sql`update orgs set verification_status = 'pending' where id = ${orgId} and verification_status <> 'verified'`;
-    return { status: "pending" };
+    const n = String(b.number).trim();
+    if (b.kind === "apc") await sql`update profiles set apc_no = ${n}, apc_expiry = coalesce(${b.expiry || null}::date, apc_expiry), updated_at = now() where id = ${p.id}`;
+    else if (b.kind === "ca_cert") await sql`update profiles set ca_cert_no = ${n}, updated_at = now() where id = ${p.id}`;
+    else if (b.kind === "ssm") await sql`update orgs set ssm_no = ${n}, updated_at = now() where id = ${orgId}`;
+    else await sql`update orgs set kkm_reg_no = ${n}, updated_at = now() where id = ${orgId}`;
+    return { status: "saved" };
   }
 
   // ── reports (risk flags: internal, evidence-based, right of reply)
@@ -349,7 +351,7 @@ async function profileOut(ctx: Ctx, p: Profile) {
     home_region_id: p.home_region_id, apc_expiry: p.apc_expiry, verification_status: p.verification_status,
     rating_avg: p.rating_avg, rating_count: p.rating_count, onboarded: !!p.onboarded_at, is_admin: isAdmin(ctx, p),
     consent: Object.fromEntries(c.map((r) => [r.purpose, r.granted])), org: org ?? null,
-    roles: roles.map((r) => ({ role: r.role, years: Number(r.years) })), workplace: (p as Any).workplace ?? null, mdc_no: (p as Any).mdc_reg_no ?? null,
+    roles: roles.map((r) => ({ role: r.role, years: Number(r.years) })), workplace: (p as Any).workplace ?? null, mdc_no: (p as Any).mdc_reg_no ?? null, apc_no: (p as Any).apc_no ?? null, ca_cert_no: (p as Any).ca_cert_no ?? null,
     details_complete: !!(p as Any).details_submitted_at,
   };
 }

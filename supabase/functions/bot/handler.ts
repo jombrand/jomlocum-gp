@@ -307,7 +307,7 @@ async function onConsent(ctx: Ctx, p: Profile, cq: Any, purpose: string, yes: bo
 async function onSegment(ctx: Ctx, p: Profile, cq: Any, seg: string) {
   if (seg === "admin" && ctx.env.TG_ADMIN_IDS.includes(Number(p.tg_user_id))) {
     return void await ctx.tg.edit(Number(p.tg_user_id), cq.message.message_id,
-      "🛡 <b>Admin account ready.</b>\nReview alerts arrive here automatically (anything waiting over 15 min).\n\n/queue · posts, promos, events, verifications\n/joins · held join requests\n/stats · funnel\n\nTap /start any time to set up a member role.");
+      "🛡 <b>Admin account ready.</b>\nReview alerts arrive here automatically (anything waiting over 15 min).\n\n/queue · posts, promos, events\n/joins · held join requests\n/stats · funnel\n\nTap /start any time to set up a member role.");
   }
   const s = SEGMENTS.find((x) => x.key === seg);
   if (!s) return;
@@ -336,7 +336,7 @@ async function askOptIns(ctx: Ctx, p: Profile) {
   await ctx.sql`insert into audit_log (actor, action, entity, entity_id) values (${"tg:" + p.tg_user_id}, 'optins_asked', 'profile', ${p.id})`;
   await ctx.tg.send(Number(p.tg_user_id), "Optional (change any time in /privacy). Default is off:", { reply_markup: kb([
     [{ text: "📣 Send me medical event & offer news", data: "c:marketing:y" }],
-    [{ text: "🤝 Share my name, role & area with verified suppliers", data: "c:third_party_sharing:y" }]]) });
+    [{ text: "🤝 Share my name, role & area with medical suppliers", data: "c:third_party_sharing:y" }]]) });
 }
 
 async function onHomeState(ctx: Ctx, p: Profile, cq: Any, stateId: number) {
@@ -510,7 +510,7 @@ async function manageListing(ctx: Ctx, p: Profile, ref: string) {
   const tgId = Number(p.tg_user_id);
   if (!l || l.poster_id !== p.id) return void await ctx.tg.send(tgId, "Listing not found.");
   if (l.status === "draft") return await askNextField(ctx, p, ref);
-  const apps = await ctx.sql`select a.id, a.status, pr.cv_file_id, pr.display_name, pr.segment, pr.verification_status, pr.rating_avg, pr.rating_count, pr.years_experience, pr.specialty
+  const apps = await ctx.sql`select a.id, a.status, pr.cv_file_id, pr.display_name, pr.segment, pr.mdc_reg_no, pr.apc_no, pr.ca_cert_no, pr.apc_expiry, pr.rating_avg, pr.rating_count, pr.years_experience, pr.specialty
       from applications a join profiles pr on pr.id = a.applicant_id join listings l on l.id = a.listing_id
      where l.ref = ${ref} order by a.created_at`;
   await ctx.tg.send(tgId, renderCard(l), {
@@ -560,15 +560,15 @@ async function saveAlert(ctx: Ctx, chat: number, role: string, stateId: number, 
 // ───────── profile & privacy ─────────
 async function profileView(ctx: Ctx, p: Profile) {
   if (!(await requireOnboarded(ctx, p))) return;
-  await ctx.tg.send(Number(p.tg_user_id), `${applicantSummary(p)}\n📞 ${p.phone ? "Phone saved" : "No phone yet"}\n🪪 Verification: ${p.verification_status}${p.apc_expiry ? `\n📅 APC valid until ${new Date(p.apc_expiry).toISOString().slice(0, 10)}` : ""}`,
-    { reply_markup: kb([[{ text: "✏️ Edit profile & verify", web_app: `${ctx.env.WEB_URL}/#/profile` }], [{ text: "🔐 Privacy", data: "pv:menu" }]]) });
+  await ctx.tg.send(Number(p.tg_user_id), `${applicantSummary(p)}\n📞 ${p.phone ? "Phone saved" : "No phone yet"}${p.apc_expiry ? `\n📅 APC valid until ${new Date(p.apc_expiry).toISOString().slice(0, 10)}` : ""}`,
+    { reply_markup: kb([[{ text: "✏️ Edit profile", web_app: `${ctx.env.WEB_URL}/#/profile` }], [{ text: "🔐 Privacy", data: "pv:menu" }]]) });
 }
 
 async function privacyView(ctx: Ctx, p: Profile) {
   const c = await ctx.sql`select purpose, granted from consent_current where profile_id = ${p.id}`;
   const g = (k: string) => c.find((x) => x.purpose === k)?.granted ? "ON" : "OFF";
   await ctx.tg.send(Number(p.tg_user_id),
-    `<b>🔐 Your privacy</b>\nNews about events and offers: ${g("marketing")}\nShare name, role and area with verified suppliers: ${g("third_party_sharing")}\n\nYou can download your data in the app, or delete your account here.`,
+    `<b>🔐 Your privacy</b>\nNews about events and offers: ${g("marketing")}\nShare name, role and area with medical suppliers: ${g("third_party_sharing")}\n\nYou can download your data in the app, or delete your account here.`,
     { reply_markup: kb([
       [{ text: `News: turn ${g("marketing") === "ON" ? "OFF" : "ON"}`, data: `pv:mk:${g("marketing") === "ON" ? "n" : "y"}` }],
       [{ text: `Supplier sharing: turn ${g("third_party_sharing") === "ON" ? "OFF" : "ON"}`, data: `pv:tp:${g("third_party_sharing") === "ON" ? "n" : "y"}` }],
@@ -600,19 +600,15 @@ async function adminCommand(ctx: Ctx, tgId: number, cmd: string, _arg: string) {
   if (cmd === "/queue") {
     const ls = await ctx.sql`select ref from listings where status = 'pending_review' order by created_at limit 10`;
     const ev = await ctx.sql`select id, ref, title from events where status = 'pending_review' order by created_at limit 10`;
-    const vf = await ctx.sql`select v.id, v.kind, v.number, coalesce(p.display_name, o.name) who from verifications v
-        left join profiles p on p.id = v.profile_id left join orgs o on o.id = v.org_id where v.status = 'pending' order by v.created_at limit 10`;
     for (const l of ls) {
       const c = await cardRow(ctx, l.ref);
       if (c) await ctx.tg.send(tgId, renderCard(c), { reply_markup: kb([[{ text: "✅ Approve", data: `adm:ok:${l.ref}` }, { text: "⛔ Reject", data: `adm:rej:${l.ref}` }]]) });
     }
     for (const e of ev) await ctx.tg.send(tgId, `📅 ${e.ref} · ${esc(e.title)}`, { reply_markup: kb([[{ text: "✅ Approve", data: `adm:eok:${e.id}` }, { text: "⛔ Reject", data: `adm:erej:${e.id}` }]]) });
-    for (const v of vf) await ctx.tg.send(tgId, `🪪 ${esc(v.who ?? "?")} · ${v.kind.toUpperCase()} ${esc(v.number)}\nCheck against the official register before approving.`,
-      { reply_markup: kb([[{ text: "✅ Verified", data: `adm:vok:${v.id}` }, { text: "⛔ Reject", data: `adm:vrej:${v.id}` }]]) });
     const pr = await ctx.sql`select id, ref, coalesce(topic, 'promos') topic, left(text, 600) body from promos where status = 'pending' order by created_at limit 10`;
     for (const x of pr) await ctx.tg.send(tgId, `${x.topic === "events" ? "📅" : "🛍"} ${x.ref}\n\n${esc(x.body ?? "")}`,
       { reply_markup: kb([[{ text: "✅ Approve", data: `adm:pok:${x.id}` }, { text: "⛔ Reject", data: `adm:prej:${x.id}` }]]) });
-    if (!ls.length && !ev.length && !vf.length && !pr.length) await ctx.tg.send(tgId, "Queue is empty. 🎉");
+    if (!ls.length && !ev.length && !pr.length) await ctx.tg.send(tgId, "Queue is empty. 🎉");
   }
 }
 
@@ -646,20 +642,8 @@ async function onAdminCallback(ctx: Ctx, cq: Any, parts: string[]) {
     if (action === "eok") { await syncEvent(ctx, id); await refreshCalendar(ctx); }
     await audit(ctx, `admin:${tgId}`, action, "event", id);
     await ctx.tg.edit(chat, mid, action === "eok" ? "✅ Event approved and posted" : "⛔ Event rejected");
-  } else if (action === "vok" || action === "vrej") {
-    const ok = action === "vok";
-    const [v] = await ctx.sql`update verifications set status = ${ok ? "verified" : "rejected"}::verif_status, decided_at = now() where id = ${id} returning *`;
-    if (v?.profile_id) {
-      await ctx.sql`update profiles set verification_status = ${ok ? "verified" : "rejected"}::verif_status,
-          apc_no = case when ${v.kind} = 'apc' then ${v.number} else apc_no end,
-          apc_expiry = case when ${v.kind} = 'apc' and ${v.expiry}::date is not null then ${v.expiry}::date else apc_expiry end,
-          mdc_reg_no = case when ${v.kind} = 'mdc' then ${v.number} else mdc_reg_no end,
-          ca_cert_no = case when ${v.kind} = 'ca_cert' then ${v.number} else ca_cert_no end
-        where id = ${v.profile_id}`;
-    }
-    if (v?.org_id) await ctx.sql`update orgs set verification_status = ${ok ? "verified" : "rejected"}::verif_status where id = ${v.org_id}`;
-    await audit(ctx, `admin:${tgId}`, action, "verification", id);
-    await ctx.tg.edit(chat, mid, ok ? "✅ Verified" : "⛔ Verification rejected");
+  } else if (action === "vok" || action === "vrej") {   // D-53: buttons on old DMs; nothing to verify any more
+    await ctx.tg.edit(chat, mid, "🪪 No admin check needed. Registration numbers are self-declared and passed to job providers.");
   }
 }
 

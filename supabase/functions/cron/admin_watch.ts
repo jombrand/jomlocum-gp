@@ -31,10 +31,7 @@ export async function adminWatch(ctx: Ctx): Promise<{ notified: number }> {
   for (const e of await ctx.sql`select id, ref, title, created_at from events where status = 'pending_review' and created_at < now() - interval '15 minutes'`)
     items.push({ kind: "event", item: e.id, text: `📅 <b>Event waiting for approval</b> · ${e.ref} · ${esc(e.title)} · ${ago(e.created_at)}`,
       buttons: [{ text: "✅ Approve", data: `adm:eok:${e.id}` }, { text: "⛔ Reject", data: `adm:erej:${e.id}` }] });
-  for (const v of await ctx.sql`select v.id, v.kind, v.number, v.created_at, coalesce(p.display_name, o.name) who from verifications v
-      left join profiles p on p.id = v.profile_id left join orgs o on o.id = v.org_id where v.status = 'pending' and v.created_at < now() - interval '15 minutes'`)
-    items.push({ kind: "verification", item: v.id, text: `🪪 <b>Verification waiting</b> · ${esc(v.who ?? "?")} · ${esc(String(v.kind).toUpperCase())} ${esc(v.number)} · ${ago(v.created_at)}\nCheck against the official register first.`,
-      buttons: [{ text: "✅ Verified", data: `adm:vok:${v.id}` }, { text: "⛔ Reject", data: `adm:vrej:${v.id}` }] });
+  // D-53: no verification items. APC / KKM / SSM numbers are self-declared and passed to job providers; admins check nothing.
   try {
     for (const c of await ctx.sql`select d.runid, j.jobname, left(d.return_message, 200) msg, d.start_time from cron.job_run_details d join cron.job j using (jobid)
         where d.status = 'failed' and d.start_time > now() - interval '1 day'`)

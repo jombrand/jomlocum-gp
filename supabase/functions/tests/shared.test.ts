@@ -6,6 +6,7 @@ import { buildInitData, verifyInitData, signSession, verifySession, verifyLoginW
 import { screenJoin, captcha } from "../_shared/screen.ts";
 import { parseApc } from "../bot/handler.ts";
 import { findPlace } from "../_shared/geo.ts";
+import { applicantSummary } from "../_shared/service.ts";
 
 const REF = new Date("2026-12-06T04:00:00Z");
 
@@ -146,7 +147,7 @@ Deno.test("card snapshot (posting-rules §D1)", () => {
     "<b>🩺 DOCTOR LOCUM</b> · <code>V0123</code>",
     "<b>🟢 OPEN</b>",
     "",
-    "🏥 Klinik Senyum ✅",
+    "🏥 Klinik Senyum",
     "📍 Puchong, Petaling, Selangor",
     "📅 Sat 12 Dec 2026 · 9:00 AM–6:00 PM",
     "      Sun 13 Dec 2026 · Full day",
@@ -353,4 +354,10 @@ Deno.test("time: '9:30PM - 6:30PM' typo = morning start; real overnight kept", (
   assertEquals(extractTime("9:30PM - 6:30PM"), { part: "custom", start: "09:30", end: "18:30" });
   assertEquals(extractTime("11.00pm – 7.00pm"), { part: "custom", start: "11:00", end: "19:00" });
   assertEquals(extractTime("10pm-6am"), { part: "custom", start: "22:00", end: "06:00" });
+});
+
+Deno.test("D-53: applicant summary passes self-declared numbers, never a 'verified' claim", () => {
+  const s = applicantSummary({ display_name: "Dr A", segment: "gp", verification_status: "verified", mdc_reg_no: "12345", apc_no: "13093" } as never);
+  assert(s.includes("🔢 MMC 12345 · APC 13093 (self-declared)"));
+  assert(!s.includes("verified"));
 });

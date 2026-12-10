@@ -51,8 +51,8 @@ export default function Details({ s, first }: { s: Session; first?: boolean }) {
 
   return (
     <form className="card form" onSubmit={submit}>
-      <h2>{first ? "Verify your details to use JomLocum" : "My details"}</h2>
-      <p className="muted small">Free. One-time. Clinics see verified members first. Your phone and email are never shown publicly; your phone is shared only after an application is accepted.</p>
+      <h2>{first ? "Add your details to use JomLocum" : "My details"}</h2>
+      <p className="muted small">Free. One-time. Your phone and email are never shown publicly; your phone is shared only after an application is accepted.</p>
 
       <Field label="Full name (as registered)"><input required minLength={3} maxLength={100} autoComplete="name" value={f.full_name} onChange={(e) => set({ full_name: e.target.value })} /></Field>
 
@@ -97,7 +97,7 @@ export default function Details({ s, first }: { s: Session; first?: boolean }) {
       <fieldset><legend>Privacy choices</legend>
         <label className="check"><input type="checkbox" checked={consent.platform_use} onChange={(e) => setConsent({ ...consent, platform_use: e.target.checked })} /> <span>I agree to the <a href="#/privacy">privacy notice</a> (required)</span></label>
         <label className="check"><input type="checkbox" checked={consent.marketing} onChange={(e) => setConsent({ ...consent, marketing: e.target.checked })} /> Send me news about medical events and offers (optional)</label>
-        <label className="check"><input type="checkbox" checked={consent.third_party_sharing} onChange={(e) => setConsent({ ...consent, third_party_sharing: e.target.checked })} /> Share my name, role and area with verified medical suppliers and event organisers. Never my phone or email. (optional)</label>
+        <label className="check"><input type="checkbox" checked={consent.third_party_sharing} onChange={(e) => setConsent({ ...consent, third_party_sharing: e.target.checked })} /> Share my name, role and area with medical suppliers and event organisers. Never my phone or email. (optional)</label>
       </fieldset>
       {msg && <Notice kind={msg.k}>{msg.t}</Notice>}
       <button className="btn wide" disabled={busy}>{busy ? "Saving…" : first ? "Submit and continue" : "Save details"}</button>
