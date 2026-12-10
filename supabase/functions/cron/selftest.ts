@@ -10,11 +10,11 @@ const CASES: [string, string, string][] = [   // [label, topic key to post in, t
   ["doctor locum", "intake", "Need locum doctor Sat 19/12 9am-6pm Puchong RM40/hr or 40% Klinik Senyum. Contact Dr Lim 012-3456789"],
   ["Clinic Assistant locum", "intake", "URGENT Clinic Assistant locum tomorrow full day @ Smile Medical Studio Cheras RM100/day pm Kak Ani"],
   ["available", "intake", "Hi I'm available for locum doctor 20 Dec around PJ, RM45/hr. APC 2027"],
-  ["hiring (hiring topic)", "hiring_post", "Klinik Gigi Ceria Shah Alam needs a full-time doctor, basic RM6000/month. Contact Dr Tan"],
+  ["hiring (hiring topic)", "hiring_post", "Klinik Ceria Shah Alam needs a full-time doctor, basic RM6000/month. Contact Dr Tan"],
   ["missing rate", "intake", "Need Clinic Assistant locum at Smile Medical Studio Cheras 20 Dec full day. Rate negotiable"],
   ["crypto spam", "intake", "Earn RM5000 weekly passive income with crypto forex! DM me now, limited slots"],
   ["profanity", "intake", "you stupid bodoh clinic, babi punya bos"],
-  ["unrelated (GP)", "intake", "Klinik GP needs locum doctor MO Sat 19/12 RM60/hr Klang"],
+  ["GP locum (MO)", "intake", "Klinik GP needs locum doctor MO Sat 19/12 RM60/hr Klang"],
   ["patient data", "intake", "Patient Ahmad IC 900101-10-1234 needs RCT, any doctor free?"],
   ["chat", "intake", "Anyone know a good medical lab in Ipoh?"],
 ];

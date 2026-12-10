@@ -1,4 +1,4 @@
-# Session handover · JomLocum GP (as of 9 Dec 2026)
+# Session handover · JomLocum GP (as of 10 Dec 2026)
 
 Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DECISIONS.md`.
 
@@ -8,23 +8,28 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 | Web | https://gp.locumjom.com (GitHub Pages via Actions; DNS CNAME `gp` → jombrand.github.io done) |
 | Group | @malaysiaGP (new, Topics ON, bot admin) — group id: get from `setup&phase=probe` |
 | Bot | @GPLocumJomBot ("LocumJom GP"); `TG_BOT_TOKEN` already set in Supabase secrets by owner |
-| Supabase | project `dudelqxvosmmtcojgeys` (Singapore, free tier) — EMPTY, nothing applied yet |
+| Supabase | project `dudelqxvosmmtcojgeys` (Singapore, free tier) — LIVE: 0001…0019 + seed applied, vault cron_url/cron_secret, 5 pg_cron jobs, bot/api/cron deployed |
+| Group id | -1005954963193 (TG_GROUP_ID set) |
 | Admins | 45819230 (owner) · 1988855091 (anis, must press Start on the bot) |
 
-## Blockers (owner)
-1. Supabase token in the environment (`api.supabase.com` network secret) must be an account-wide PAT that sees this project. Test: `source scripts/ops.sh; q "select 1"` → `[{"?column?":1}]`, not "privileges".
-2. GitHub repo Settings → Pages → Source **GitHub Actions**, custom domain `gp.locumjom.com`, Enforce HTTPS. First pages run failed only because Pages was off → re-run.
-3. BotFather `/setdomain` → @GPLocumJomBot → gp.locumjom.com.
+## Done 10 Dec
+- Supabase PAT replaced (account-wide, sees Dentopia 1 + jomlocum-gp). Function secrets set (random TG_WEBHOOK_SECRET / SESSION_SECRET / CRON_SECRET; values only in Supabase + vault).
+- Migrations 0001 → seed → 0002 … 0019. 34 tables, RLS on all, 0 policies.
+- setup probe ✔ · bot ✔ (webhook, commands, menu) · group PARTIAL: 10 topics created (tg_topics), rules + templates + view-only pins done.
+- selftest ✔ (10 cases, dry run, Telegram stubbed). Fixed dental fixture in selftest hiring case.
 
-## Deploy checklist (Claude, once unblocked) — owner already approved "run full deploy"
-1. `./scripts/test_all.sh` green (19 SQL + 45 Deno).
-2. Apply migrations in order: 0001_init → seed/seed.sql → 0002_cron … 0019 (same order as scripts/test_all.sh, plus 0002_cron which is Supabase-only). Before 0002: vault secrets
-   `select vault.create_secret('https://dudelqxvosmmtcojgeys.supabase.co/functions/v1/cron','cron_url');` and `cron_secret` = CRON_SECRET.
-3. Function secrets (generate random): TG_WEBHOOK_SECRET, SESSION_SECRET, CRON_SECRET. Set: TG_BOT_USERNAME=GPLocumJomBot, TG_GROUP_USERNAME=malaysiaGP, TG_ADMIN_IDS=45819230,1988855091, WEB_URL=https://gp.locumjom.com, PRIVACY_URL=https://gp.locumjom.com/#/privacy, INTAKE_DRY_RUN=false, JOIN_DRY_RUN=false. TG_GROUP_ID after probe.
-4. `deploy bot api cron`.
-5. `post "setup&phase=probe"` → group id → set TG_GROUP_ID → redeploy → `setup&phase=bot` (webhook, commands, menu) → `setup&phase=group` (topics, pins, templates, directory, QR). New empty group: owner OK'd.
-6. Re-run pages workflow (`gh workflow run pages.yml --repo jombrand/jomlocum-gp`), check https://gp.locumjom.com, `post selftest`.
-7. Bot avatar: owner to supply (dental one is a tooth).
+## Open (owner)
+1. GitHub Pages OFF → deploy-pages 404. Settings → Pages → Source **GitHub Actions**, domain `gp.locumjom.com`, Enforce HTTPS.
+2. BotFather `/setprivacy` → @GPLocumJomBot → **Disable** (bot can't read group posts otherwise → intake dead).
+3. Group: turn on **Approve new members** (join screening).
+4. BotFather `/setdomain` → gp.locumjom.com (Login Widget).
+5. ANTHROPIC_API_KEY not set → moderation = rules only (model "rules"). Optional; add as function secret for Claude classifier.
+6. Bot avatar.
+
+## Open (Claude, after owner 1)
+- Re-run pages workflow (`gh api -X POST repos/jombrand/jomlocum-gp/actions/workflows/pages.yml/dispatches -f ref=main`), check site.
+- Re-run `post "setup&phase=group"` → finishes DuitNow QR (photo URL = WEB_URL/duitnow.jpg; hangs → 546 while site is down), feedback pin, General directory. Idempotent (app_kv pin:*). May need 1–2 runs (150 s pg_net timeout).
+- `post selftest`.
 
 ## How to operate
 Same as dental: `source scripts/ops.sh` → `q`, `post`, `deploy`. Ask before live-group posts (after initial setup), bulk deletes, member data.
