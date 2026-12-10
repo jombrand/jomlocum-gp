@@ -33,6 +33,7 @@ Deno.test({ name: "setup group phase: General directory + legacy moved notice, i
   const out = await runSetup(new Tg("1:T", f, 0), sql as never, opts);
   assert(out.ok, out.log.join("\n"));
   assert(calls.some((c) => c.method === "unhideGeneralForumTopic"));
+  assert(calls.some((c) => c.method === "setChatTitle" && c.body.title === "GP LocumJom"), "group title set to product name");
   assert(!calls.some((c) => c.method === "hideGeneralForumTopic"));
   const dir = calls.find((c) => c.method === "sendMessage" && /Where to go/.test(c.body.text));
   assert(dir && dir.body.message_thread_id === undefined, "directory goes to General");

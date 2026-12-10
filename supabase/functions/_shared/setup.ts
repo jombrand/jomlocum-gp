@@ -5,7 +5,7 @@
 //   group  + topics create/rename/open/close, General closed+hidden, member permissions, pinned rules  (VISIBLE to members)
 import type { Sql } from "./db.ts";
 import type { Tg } from "./tg.ts";
-import { directory, movedNotice, viewOnlyNotice, PINNED_RULES, TEMPLATES, FEEDBACK_PIN, SUPPORT_CAPTION } from "./copy.ts";
+import { directory, movedNotice, viewOnlyNotice, PINNED_RULES, TEMPLATES, FEEDBACK_PIN, SUPPORT_CAPTION, GROUP_TITLE } from "./copy.ts";
 
 // D-29 (owner, 7 Dec 2026). open = members may post; aliases = legacy names to adopt instead of creating a duplicate.
 export const TOPICS = [
@@ -131,6 +131,10 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
     log.push(`✔ closed legacy "${x.name}" (merged into 📅 Medical Events)`);
   }
   for (const c of o.closeTopics ?? []) { await tg.call("closeForumTopic", { chat_id: gid, message_thread_id: c.id }); await tg.call("editForumTopic", { chat_id: gid, message_thread_id: c.id, icon_custom_emoji_id: "" }); legacy.push(c); log.push(`✔ closed topic ${c.id} → ${c.to}`); }
+  if (out.group.title !== GROUP_TITLE) {
+    const t = await tg.call("setChatTitle", { chat_id: gid, title: GROUP_TITLE });
+    log.push(t.ok ? `✔ group title → ${GROUP_TITLE}` : `✖ group title: ${t.description}`);
+  }
   // D-31: General stays closed to members but VISIBLE, pinned with a directory (Telegram cannot hide other topics)
   await tg.call("closeGeneralForumTopic", { chat_id: gid });
   await tg.call("unhideGeneralForumTopic", { chat_id: gid });

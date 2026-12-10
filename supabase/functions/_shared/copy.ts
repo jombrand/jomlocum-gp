@@ -2,6 +2,8 @@
 export const NOTICE_VERSION = "2026-12-v3";
 
 /** Sister group (owner 10 Dec: always cross-market the other LocumJom group). */
+/** D-G3: group title = product name. Set by setup (group phase) when it differs. */
+export const GROUP_TITLE = "GP LocumJom";
 export const SISTER = { name: "Dental LocumJom", group: "malaysiadental" } as const;
 export const SISTER_LINE = `🦷 Dental jobs? Join <b>${SISTER.name}</b>: @${SISTER.group}`;
 
