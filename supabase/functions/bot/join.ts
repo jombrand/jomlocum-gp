@@ -26,11 +26,11 @@ export async function onJoinRequest(ctx: Ctx, req: Any) {
   if (s.score < 15) return await approveJoin(ctx, Number(req.chat.id), u, jr.id, req.user_chat_id ?? u.id);
   const rows = JOIN_ROLES.map((r) => [{ text: r.label, data: `j:r:${jr.id}:${r.key}` }]);
   await ctx.tg.send(req.user_chat_id ?? u.id,
-    `Hi ${u.first_name ?? ""}! Thanks for your request to join <b>Malaysia GP & Medical Locum</b>.\n\nThis group is for the Malaysian medical community. Which best describes you?`,
+    `Hi ${u.first_name ?? ""}! Thanks for your request to join <b>GP LocumJom</b>.\n\nThis group is for the Malaysian medical community. Which best describes you?`,
     { reply_markup: kb(rows) });
 }
 
-const WELCOME_JOIN = "✅ Welcome to <b>Malaysia GP & Medical Locum</b>!\n\n• Jobs: 🩺 Doctor · 💉 MA &amp; Clinic Assistant · 📋 Hiring topics (view + ✋ Apply)\n• Post a job: ✍️ Post Locum Job Listings or 💼 Post Hiring Ads\n• Get matching jobs by DM: tap Start below.";
+const WELCOME_JOIN = "✅ Welcome to <b>GP LocumJom</b>!\n\n• Jobs: 🩺 Doctor · 💉 MA &amp; Clinic Assistant · 📋 Hiring topics (view + ✋ Apply)\n• Post a job: ✍️ Post Locum Job Listings or 💼 Post Hiring Ads\n• Get matching jobs by DM: tap Start below.\n\n🦷 Dental jobs? Join <b>Dental LocumJom</b>: @malaysiadental";
 
 async function approveJoin(ctx: Ctx, chatId: number, u: Any, jrId: string | number, dm: number, editId?: number) {
   await ctx.tg.call("approveChatJoinRequest", { chat_id: chatId, user_id: u.id });
@@ -72,7 +72,7 @@ export async function onJoinCallback(ctx: Ctx, cq: Any, parts: string[]) {
     await ctx.sql`update join_requests set status = 'approved', decided_at = now() where id = ${jrId}`;
     await upsertTgProfile(ctx, cq.from);
     await ctx.tg.edit(chat, cq.message.message_id,
-      "✅ Welcome to Malaysia GP & Medical Locum!\n\nGet matching jobs by DM, post jobs in one message and track applicants: tap Start below.",
+      "✅ Welcome to GP LocumJom!\n\nGet matching jobs by DM, post jobs in one message and track applicants: tap Start below.",
       { reply_markup: kb([[{ text: "🔔 Start: job alerts & posting", url: `https://t.me/${ctx.env.TG_BOT_USERNAME}?start=onb` }]]) });
   }
 }

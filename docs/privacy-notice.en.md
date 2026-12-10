@@ -2,7 +2,7 @@
 
 Version 2026-12-v3 · Data user: Simple Complex Ventures · DPO: Ame (contact via @<bot> or group admin)
 
-**Who we are.** JomLocum and the Telegram group Malaysia GP & Medical Locum (@malaysiaGP) are run by Simple Complex Ventures, Malaysia.
+**Who we are.** JomLocum and the Telegram group GP LocumJom (@malaysiaGP) are run by Simple Complex Ventures, Malaysia.
 
 **What we collect.** Your Telegram ID and username, the profile details you give (full name, roles and years of experience, current workplace, phone, email, state, professional registration numbers such as your MMC number), your posts, applications, reviews and alerts.
 
