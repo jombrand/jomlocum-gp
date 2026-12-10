@@ -23,6 +23,10 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 - LIVE: Supabase, bot, web (gp.locumjom.com, privacy v3), group setup complete incl. DuitNow QR (bundled bytes, _shared/duitnow_qr.ts). Selftest ✔. Avatar set (brand/).
 - TLS: phone in MY loads clean; Supabase (SG) pg_net still 'SSL peer certificate not OK' at 15:45 UTC (cert valid LE YR2 chain). No longer blocks anything.
 
+## Final sweep 10 Dec 16:45 UTC
+- 0 function errors (8 h), cron 200s, anon/authenticated: 0 grants, no secrets in web/, 48/48 tests. Web + bot branded GP LocumJom, Dental cross-link on jobs page. Dev phase CLOSED → activation + marketing.
+- Dev backlog (not blocking): ANTHROPIC_API_KEY (Claude moderation), first live post→apply→accept run (needs non-admin account; admins' group posts are ignored by design), Phase 3 payments (ToyyibPay/Billplz).
+
 ## Open (owner)
 1. ✔ Both admins started the bot.
 - Brand: LocumJom (D-G3), GP LocumJom / Dental LocumJom, cross-marketing (D-G2). Dental session notified to mirror.
