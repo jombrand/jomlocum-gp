@@ -92,7 +92,7 @@ Free for everyone. Web app: {web_url}`;
 
 /** Copy-paste templates pinned in each posting topic (D-29). <pre> = tap-to-copy in Telegram. Parsed by extract.ts. */
 export const TEMPLATES = {
-  intake: { title: "✍️ <b>Post a locum opening</b> — tap the box to copy, fill in, send here.", body:
+  intake: { title: "✍️ <b>Post a locum opening</b> — tap 📋 Copy template below, paste, fill in, send here.", body:
 `LOCUM NEEDED
 Role: Doctor / Medical Assistant / Clinic Assistant (keep one)
 Clinic: 
@@ -102,7 +102,7 @@ Time: (e.g. 9am-5pm, or 6pm-12am)
 Rate: RM__/hr or RM___/session
 Contact person: 
 Requirements: (optional)` },
-  hiring_post: { title: "💼 <b>Post a job opening</b> — tap the box to copy, fill in, send here.", body:
+  hiring_post: { title: "💼 <b>Post a job opening</b> — tap 📋 Copy template below, paste, fill in, send here.", body:
 `HIRING
 Role: Doctor / Medical Assistant / Clinic Assistant (keep one)
 Type: Full-time / Part-time (keep one)
@@ -111,7 +111,7 @@ Area: (town, state)
 Salary: RM____/month
 Contact person: 
 Requirements: (optional)` },
-  locums: { title: "🙋 <b>Tell clinics you're free</b> — tap the box to copy, fill in, send here.", body:
+  locums: { title: "🙋 <b>Tell clinics you're free</b> — tap 📋 Copy template below, paste, fill in, send here.", body:
 `AVAILABLE FOR LOCUM
 Role: Doctor / Medical Assistant / Clinic Assistant (keep one)
 Name: Dr / Cik ____
@@ -120,14 +120,14 @@ Date: (e.g. 19/12/2026, 20/12/2026)
 Time: (e.g. full day)
 Rate: RM__/hr
 APC valid until: (doctors)` },
-  promos: { title: "🛍 <b>Share a catalogue or promo</b> — tap the box to copy, fill in, send here (photo + caption OK). An admin approves it before it appears.", body:
+  promos: { title: "🛍 <b>Share a catalogue or promo</b> — tap 📋 Copy template below, paste, fill in, send here (photo + caption OK). An admin approves it before it appears.", body:
 `PROMO
 Company: 
 Offer / product: 
 Price or discount: 
 Valid until: 
 How to order: (link, WhatsApp or contact)` },
-  events: { title: "📅 <b>Share a medical event</b> — tap the box to copy, fill in, send here (poster photo + caption OK). An admin approves it before it appears.", body:
+  events: { title: "📅 <b>Share a medical event</b> — tap 📋 Copy template below, paste, fill in, send here (poster photo + caption OK). An admin approves it before it appears.", body:
 `EVENT
 Title: 
 Organiser: 

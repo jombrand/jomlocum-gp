@@ -164,7 +164,9 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
   await pin("rules", PINNED_RULES.replace("{web_url}", o.webUrl));
   const have = new Set((await sql`select key from tg_topics`).map((t) => t.key as string));
   const tpl = (t: { title: string; body: string }) => `${t.title}\n\n<pre>${esc(t.body)}</pre>`;
-  for (const [k, t] of Object.entries(TEMPLATES)) if (have.has(k)) await pin(k, tpl(t));
+  // <pre> tap-to-copy differs per Telegram app → also a native copy button (copy_text, max 256 chars)
+  const copyKb = (body: string) => ({ inline_keyboard: [[{ text: "📋 Copy template", copy_text: { text: body } }]] });
+  for (const [k, t] of Object.entries(TEMPLATES)) if (have.has(k)) await pin(k, tpl(t), undefined, copyKb(t.body));
   // D-38: 🩺 / 🧑‍⚕️ / 📋 are view-only (closed to members, bot posts cards) → pin a signpost to the posting topic
   const ids = Object.fromEntries((await sql`select key, thread_id from tg_topics`).map((t) => [t.key, Number(t.thread_id)]));
   const botName = (out.bot as { username?: string } | undefined)?.username ?? "GPLocumJomBot";

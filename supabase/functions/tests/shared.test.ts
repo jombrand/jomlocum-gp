@@ -370,3 +370,8 @@ Deno.test("Tg: FormData body is sent as multipart (no JSON header)", async () =>
   const r = await new Tg("1:T", f, 0).call("sendPhoto", fd);
   if (!r.ok || !(seen?.body instanceof FormData) || seen?.headers) throw new Error("multipart not passed through");
 });
+
+Deno.test("templates fit Telegram copy_text (≤256 chars)", async () => {
+  const { TEMPLATES } = await import("../_shared/copy.ts");
+  for (const [k, t] of Object.entries(TEMPLATES)) if ([...t.body].length > 256) throw new Error(`${k} template is ${[...t.body].length} chars`);
+});

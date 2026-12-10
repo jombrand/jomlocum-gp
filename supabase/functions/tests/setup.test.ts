@@ -55,6 +55,9 @@ Deno.test({ name: "setup group phase: General directory + legacy moved notice, i
   assert(!dir.body.text.includes("post straight"), "directory no longer says post into 🩺");
   assert(calls.some((c) => c.method === "editForumTopic" && c.body.message_thread_id === 486 && c.body.icon_custom_emoji_id === ""));
   assert(calls.some((c) => c.method === "sendMessage" && /Share a medical event/.test(c.body.text)), "events template pinned");
+  const tplPin = calls.find((c) => c.method === "sendMessage" && /LOCUM NEEDED/.test(c.body.text));
+  const cp = tplPin?.body.reply_markup?.inline_keyboard?.[0]?.[0]?.copy_text?.text as string | undefined;
+  assert(cp && cp.startsWith("LOCUM NEEDED") && cp.length <= 256, "template pin has a native copy button (≤256 chars)");
   const moved = calls.find((c) => c.method === "sendMessage" && c.body.message_thread_id === 486);
   assert(moved && /Medical Events/.test(moved.body.text));
   // second run edits pins in place, sends nothing new
