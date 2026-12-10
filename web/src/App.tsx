@@ -73,7 +73,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        <a href="#/jobs" className="brand" aria-label="JomLocum home"><span aria-hidden>🩺</span> JomLocum</a>
+        <a href="#/jobs" className="brand" aria-label="LocumJom home"><span aria-hidden>🩺</span> LocumJom</a>
         <nav className="toplinks">
           <a href="#/events">Events</a>
           {me ? <a href="#/profile" className="avatar" title="Profile">{(me.display_name ?? "?").slice(0, 1).toUpperCase()}</a> : <a href="#/profile">Sign in</a>}
@@ -123,7 +123,7 @@ export function SignIn({ s }: { s: Session }) {
       <h2>Sign in with Telegram</h2>
       <p className="muted">One account for the Telegram group, the bot and this app. Free for doctors, medical assistants, clinic assistants and clinics.</p>
       <div ref={box} className="widget" />
-      <p className="small muted">Prefer Telegram? Open <a href={`https://t.me/${BOT}?start=onb`}>@{BOT}</a> and tap <b>📱 Open JomLocum</b>.</p>
+      <p className="small muted">Prefer Telegram? Open <a href={`https://t.me/${BOT}?start=onb`}>@{BOT}</a> and tap <b>📱 Open LocumJom</b>.</p>
       {err && <Notice kind="error">{err}</Notice>}
     </section>
   );

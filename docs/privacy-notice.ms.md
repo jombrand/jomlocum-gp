@@ -2,7 +2,7 @@
 
 Version 2026-12-v3 · Data user: Simple Complex Ventures · DPO: Ame (contact via @<bot> or group admin)
 
-**Siapa kami.** JomLocum dan kumpulan Telegram GP LocumJom (@malaysiaGP) dikendalikan oleh Simple Complex Ventures, Malaysia.
+**Siapa kami.** LocumJom dan kumpulan Telegram GP LocumJom (@malaysiaGP) dikendalikan oleh Simple Complex Ventures, Malaysia.
 
 **Apa yang kami kumpul.** ID dan nama pengguna Telegram anda, butiran profil yang anda berikan (nama penuh, peranan dan tahun pengalaman, tempat kerja semasa, telefon, e-mel, negeri, nombor pendaftaran profesional seperti nombor MMC), siaran, permohonan, ulasan dan amaran anda.
 
@@ -12,7 +12,7 @@ Version 2026-12-v3 · Data user: Simple Complex Ventures · DPO: Ame (contact vi
 
 **Hak anda.** Akses, betulkan, muat turun atau padam data anda pada bila-bila masa (halaman ini atau /privacy dalam bot). Tarik balik persetujuan pilihan pada bila-bila masa. Kami menjawab permintaan dalam masa 21 hari. Hubungi: @<bot> atau admin kumpulan.
 
-**Tanggungjawab anda.** Iklan, profil dan nombor pendaftaran (MMC, APC, SSM, KKM) diberikan oleh ahli dan tidak disemak oleh JomLocum. Sebelum sebarang urusan, pemberi kerja mesti menyemak pendaftaran dan kesesuaian pemohon, dan pemohon mesti menyemak kerja dan klinik tersebut. JomLocum hanyalah papan notis dan tidak bertanggungjawab atas maklumat yang salah, mengelirukan atau palsu daripada pengguna, pemohon atau pemberi kerja, atau atas sebarang urusan antara mereka.
+**Tanggungjawab anda.** Iklan, profil dan nombor pendaftaran (MMC, APC, SSM, KKM) diberikan oleh ahli dan tidak disemak oleh LocumJom. Sebelum sebarang urusan, pemberi kerja mesti menyemak pendaftaran dan kesesuaian pemohon, dan pemohon mesti menyemak kerja dan klinik tersebut. LocumJom hanyalah papan notis dan tidak bertanggungjawab atas maklumat yang salah, mengelirukan atau palsu daripada pengguna, pemohon atau pemberi kerja, atau atas sebarang urusan antara mereka.
 
 **Kami tidak sekali-kali** mengumpul data pesakit, menjual data anda, atau memaparkan nombor telefon anda kepada umum.
 

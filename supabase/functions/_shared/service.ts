@@ -211,7 +211,7 @@ export async function applyToListing(ctx: Ctx, ref: string, applicant: Profile, 
   let delivered = false;
   if (poster?.tg_started_bot) {
     const r = await ctx.tg.send(Number(poster.tg_user_id),
-      `📥 <b>New ${l.kind === "available" ? "clinic interest" : "applicant"} for ${ref}</b>${slotDate ? `\n📅 For <b>${fmtDay(slotDate)}</b> only` : ""}\n\n${summary}${message ? `\n💬 ${esc(message)}` : ""}\n\nAccept to share contact details with each other.\n<i>⚠️ JomLocum does not verify applicants. Check their MMC / APC yourself before engaging.</i>`,
+      `📥 <b>New ${l.kind === "available" ? "clinic interest" : "applicant"} for ${ref}</b>${slotDate ? `\n📅 For <b>${fmtDay(slotDate)}</b> only` : ""}\n\n${summary}${message ? `\n💬 ${esc(message)}` : ""}\n\nAccept to share contact details with each other.\n<i>⚠️ LocumJom does not verify applicants. Check their MMC / APC yourself before engaging.</i>`,
       { reply_markup: kb([[{ text: "✅ Accept", data: `acc:${a.id}` }, { text: "❌ Decline", data: `dec:${a.id}` }],
         [...(applicant.cv_file_id ? [{ text: "📄 View CV", data: `cv:${a.id}` }] : []), { text: "📋 All applicants", web_app: `${ctx.env.WEB_URL}/#/my` }]]) });
     delivered = !!r.ok;
@@ -251,7 +251,7 @@ export function applicantSummary(p: Partial<Profile>): string {
   const seg: Record<string, string> = { gp: "Doctor (GP / MO)", specialist: "Specialist", locum_ca: "Clinic assistant", locum_ma: "Medical assistant (PPP)",
     clinic_provider: "Clinic owner", clinic_manager: "Clinic manager" };
   const lines = [`👤 <b>${esc(p.display_name ?? "Member")}</b>`];
-  // D-53: numbers are self-declared (not checked by JomLocum); passed to the job provider to check themselves
+  // D-53: numbers are self-declared (not checked by LocumJom); passed to the job provider to check themselves
   const q = p as Partial<Profile> & { mdc_reg_no?: string | null; apc_no?: string | null; ca_cert_no?: string | null };
   const reg = [q.mdc_reg_no && `MMC ${esc(q.mdc_reg_no)}`, q.apc_no && `APC ${esc(q.apc_no)}`, q.ca_cert_no && `CA cert ${esc(q.ca_cert_no)}`].filter(Boolean);
   if (p.segment) lines.push(`🎓 ${seg[p.segment] ?? p.segment}${p.specialty ? ` · ${esc(p.specialty)}` : ""}`);
@@ -277,7 +277,7 @@ export async function decideApplication(ctx: Ctx, appId: string, actor: Profile,
   const contact = (name: string, phone: string | null, user: string | null, tg?: string | null) =>
     [esc(name ?? "Member"), phone ? `📞 ${esc(phone)}` : null, user ? `💬 @${esc(user)}` : tg ? `💬 <a href="tg://user?id=${tg}">Message on Telegram</a>` : null].filter(Boolean).join("\n");
   if (accept) {
-    await ctx.tg.send(Number(a.ap_tg), `🎉 <b>${a.ref}${a.slot_date ? ` (${fmtDay(a.slot_date)})` : ""}: you were accepted.</b>\n\n${a.clinic_name ? `🏥 ${esc(a.clinic_name)}\n` : ""}${contact(a.contact_name ?? a.po_name, a.po_phone, a.po_user, a.po_tg)}\n\nPlease contact them to confirm the details.\n<i>⚠️ JomLocum does not verify job posts. Check the job and the clinic before you start.</i>`);
+    await ctx.tg.send(Number(a.ap_tg), `🎉 <b>${a.ref}${a.slot_date ? ` (${fmtDay(a.slot_date)})` : ""}: you were accepted.</b>\n\n${a.clinic_name ? `🏥 ${esc(a.clinic_name)}\n` : ""}${contact(a.contact_name ?? a.po_name, a.po_phone, a.po_user, a.po_tg)}\n\nPlease contact them to confirm the details.\n<i>⚠️ LocumJom does not verify job posts. Check the job and the clinic before you start.</i>`);
     await ctx.tg.send(Number(a.po_tg), `✅ <b>Accepted for ${a.ref}${a.slot_date ? ` (${fmtDay(a.slot_date)})` : ""}</b>\n\n${contact(a.ap_name, a.ap_phone, a.ap_user, a.ap_tg)}\n\n<i>⚠️ Details are self-declared. Check their MMC / APC yourself before engaging.</i>`,
       { reply_markup: kb([[{ text: "🔴 Mark listing filled", data: `ls:filled:${a.ref}` }]]) });
   } else {

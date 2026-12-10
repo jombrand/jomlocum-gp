@@ -220,9 +220,9 @@ async function nudgeInGroup(ctx: Ctx, msg: Msg) {
       on conflict (tg_user_id) do update set nudged_at = now() where group_nudges.nudged_at < now() - interval '24 hours' returning 1`;
   if (!ok) return;
   const name = esc(String(msg.from.first_name ?? "there").slice(0, 40));
-  const r = await ctx.tg.send(ctx.env.TG_GROUP_ID, `👋 <a href="tg://user?id=${msg.from.id}">${name}</a>, this topic is read-only, so your message was removed. To post a job or get locum alerts by DM, start JomLocum (1 min):`, {
+  const r = await ctx.tg.send(ctx.env.TG_GROUP_ID, `👋 <a href="tg://user?id=${msg.from.id}">${name}</a>, this topic is read-only, so your message was removed. To post a job or get locum alerts by DM, start LocumJom (1 min):`, {
     ...(msg.message_thread_id ? { message_thread_id: msg.message_thread_id } : {}),
-    reply_markup: kb([[{ text: "▶️ Start JomLocum", url: `https://t.me/${ctx.env.TG_BOT_USERNAME}?start=ob_nudge` }]]) });
+    reply_markup: kb([[{ text: "▶️ Start LocumJom", url: `https://t.me/${ctx.env.TG_BOT_USERNAME}?start=ob_nudge` }]]) });
   if (r.ok && r.result) await scheduleDelete(ctx, ctx.env.TG_GROUP_ID, r.result.message_id, 120);
 }
 

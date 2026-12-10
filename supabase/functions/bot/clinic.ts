@@ -49,6 +49,6 @@ export async function onClinicText(ctx: Ctx, p: Profile, st: ClinicStep, text: s
   } catch (e) { await ctx.tg.send(tgId, esc(friendly(e))); return null; }
   await ctx.sql`delete from bot_state where tg_user_id = ${tgId}`;
   await audit(ctx, String(tgId), "clinic_details", "profile", p.id);
-  await ctx.tg.send(tgId, `✅ Clinic saved: <b>${esc(st.name!)}</b>\n📞 ${esc(st.phone!)} · 📧 ${esc(t.toLowerCase())}\nChange it any time in 👤 Profile → Open JomLocum.`);
+  await ctx.tg.send(tgId, `✅ Clinic saved: <b>${esc(st.name!)}</b>\n📞 ${esc(st.phone!)} · 📧 ${esc(t.toLowerCase())}\nChange it any time in 👤 Profile → Open LocumJom.`);
   return st;
 }

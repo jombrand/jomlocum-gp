@@ -1,4 +1,4 @@
-/* JomLocum · mobile-first, Telegram theme-aware (inherits --tg-theme-* inside the Mini App). */
+/* LocumJom · mobile-first, Telegram theme-aware (inherits --tg-theme-* inside the Mini App). */
 :root {
   --bg: var(--tg-theme-secondary-bg-color, #f3f6f6);
   --card: var(--tg-theme-bg-color, #ffffff);

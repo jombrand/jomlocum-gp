@@ -1,7 +1,7 @@
 # Runbook · go-live in ~60 minutes
 
 ## 0. Accounts (owner)
-1. **BotFather**: `/newbot` → name "JomLocum", username e.g. `GPLocumJomBot` → copy token. `/setdomain` → your web domain (needed for the browser Login Widget). `/setjoingroups` Enable. `/setprivacy` **Disable** (bot must read posts in ✍️).
+1. **BotFather**: `/newbot` → name "LocumJom", username e.g. `GPLocumJomBot` → copy token. `/setdomain` → your web domain (needed for the browser Login Widget). `/setjoingroups` Enable. `/setprivacy` **Disable** (bot must read posts in ✍️).
 2. **Supabase**: new project, region **Singapore (ap-southeast-1)**. Note project ref + DB password.
 3. **Web host**: any static HTTPS host (cPanel, Cloudflare Pages, Netlify). Domain e.g. `app.jomlocum.my`.
 4. **Anthropic** API key (optional at first; without it moderation runs on rules only and uncertain posts go to `/queue`).

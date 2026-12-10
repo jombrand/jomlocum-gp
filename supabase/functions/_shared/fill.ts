@@ -1,6 +1,6 @@
 // D-52 locum fill check (owner 9 Dec). Locum vacancies only, posters who started the bot, one DM per listing per kind.
-//  · check  — still open, next date within 2 days, no accepted applicant: "Filled?"  → Yes via JomLocum / Yes elsewhere / Still looking
-//  · survey — all dates passed (last 14 days), no accepted applicant: "Did you get a locum?" → JomLocum / outside / didn't find one
+//  · check  — still open, next date within 2 days, no accepted applicant: "Filled?"  → Yes via LocumJom / Yes elsewhere / Still looking
+//  · survey — all dates passed (last 14 days), no accepted applicant: "Did you get a locum?" → LocumJom / outside / didn't find one
 //  "outside" / "none" → optional one-line "what would have helped?" (stored on the listing, read in weekly stats).
 import { type Ctx, fmtDay, setListingStatus } from "./service.ts";
 import { kb } from "./tg.ts";
@@ -22,7 +22,7 @@ export async function sendFillChecks(ctx: Ctx, limit = 20) {
      limit ${limit}`;
   for (const c of checks) {
     await ctx.tg.send(Number(c.tg_user_id), `🩺 Quick check on <b>${c.ref}</b> (next date ${fmtDay(c.next_day)}): have you found a locum?`, {
-      reply_markup: kb([[{ text: "✅ Yes, via JomLocum", data: `fc:j:${c.ref}` }], [{ text: "✅ Yes, found elsewhere", data: `fc:o:${c.ref}` }],
+      reply_markup: kb([[{ text: "✅ Yes, via LocumJom", data: `fc:j:${c.ref}` }], [{ text: "✅ Yes, found elsewhere", data: `fc:o:${c.ref}` }],
         [{ text: "⏳ Still looking", data: `fc:s:${c.ref}` }]]) });
     await ctx.sql`update listings set fill_check_at = now() where id = ${c.id}`;
   }
@@ -34,8 +34,8 @@ export async function sendFillChecks(ctx: Ctx, limit = 20) {
        and (select max(slot_date) from listing_slots s where s.listing_id = l.id) between ${ctx.sql.unsafe(MYT_TODAY)} - 14 and ${ctx.sql.unsafe(MYT_TODAY)} - 1
      limit ${limit}`;
   for (const s of surveys) {
-    await ctx.tg.send(Number(s.tg_user_id), `🩺 Your locum dates for <b>${s.ref}</b> have passed. Did you get a locum?\n<i>One tap, it helps us improve JomLocum.</i>`, {
-      reply_markup: kb([[{ text: "✅ Yes, through JomLocum", data: `fs:j:${s.ref}` }], [{ text: "🔁 Yes, from outside", data: `fs:o:${s.ref}` }],
+    await ctx.tg.send(Number(s.tg_user_id), `🩺 Your locum dates for <b>${s.ref}</b> have passed. Did you get a locum?\n<i>One tap, it helps us improve LocumJom.</i>`, {
+      reply_markup: kb([[{ text: "✅ Yes, through LocumJom", data: `fs:j:${s.ref}` }], [{ text: "🔁 Yes, from outside", data: `fs:o:${s.ref}` }],
         [{ text: "❌ No, didn't find one", data: `fs:n:${s.ref}` }]]) });
     await ctx.sql`update listings set fill_survey_at = now() where id = ${s.id}`;
   }
@@ -51,7 +51,7 @@ export async function onFillAnswer(ctx: Ctx, profileId: string, kind: "fc" | "fs
   await ctx.sql`update listings set fill_source = ${source}, fill_answered_at = now() where id = ${l.id}`;
   if (kind === "fc" && l.status === "open") await setListingStatus(ctx, ref, profileId, "filled");
   const head = kind === "fc" ? `🔴 ${ref} marked filled and the card was updated.` : "🙏 Thanks!";
-  if (source === "jomlocum") return { text: `${head} Glad JomLocum helped.`, askWhy: false };
+  if (source === "jomlocum") return { text: `${head} Glad LocumJom helped.`, askWhy: false };
   return { text: `${head}\n\nOne quick question (optional): what would have helped you find a locum here? Just type a short reply, or ignore this.`, askWhy: true };
 }
 

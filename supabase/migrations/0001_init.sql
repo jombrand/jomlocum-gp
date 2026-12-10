@@ -1,4 +1,4 @@
--- JomLocum / @malaysiaGP · schema v2.0 (rebuilt from HANDOVER v1 + owner brief 6 Dec 2026)
+-- LocumJom / @malaysiaGP · schema v2.0 (rebuilt from HANDOVER v1 + owner brief 6 Dec 2026)
 -- Rules: money = bigint sen; percent = numeric(5,2); RLS on, zero anon/authenticated policies;
 -- public reads only via public_listings / public_events; country_code on every geo/actor row.
 -- Business rules live here (triggers + functions) so bot, api and cron share one source of truth.

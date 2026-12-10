@@ -90,7 +90,7 @@ Courses, CPD and events → <b>📅 Medical Events</b> (admin approves before it
 6. Be respectful. Repeated breaks = removal.
 
 <b>Check before you engage</b>
-JomLocum is a notice board. We do not verify listings, profiles or registration numbers (MMC, APC, SSM, KKM). Job posters: check the applicant's MMC / APC yourself before engaging. Applicants: check the job and the clinic. JomLocum is not liable for wrong or false information posted by members.
+LocumJom is a notice board. We do not verify listings, profiles or registration numbers (MMC, APC, SSM, KKM). Job posters: check the applicant's MMC / APC yourself before engaging. Applicants: check the job and the clinic. LocumJom is not liable for wrong or false information posted by members.
 
 <b>Questions, problems or ideas?</b> Use <b>💬 Feedback &amp; Support</b>: your message goes privately to the admins. Please don't DM admins directly.
 
@@ -193,12 +193,12 @@ export const CV_BAD = "Please send a PDF, Word (.doc/.docx), JPG or PNG file und
 export const CV_PHOTO = "Please send your CV as a file (📎 → File) so it stays readable, not as a photo.";
 
 // D-37 onboarding campaign (HELD: sent only via cron ?job=announce_onboard&confirm=yes after owner OK)
-export const ONBOARD_ANNOUNCE = `📣 <b>Welcome to GP LocumJom, powered by JomLocum</b>
+export const ONBOARD_ANNOUNCE = `📣 <b>Welcome to GP LocumJom</b>
 
 Every job post here becomes a standard card you can filter and apply to in one tap. Phone numbers are never shown publicly.
 
 <b>Do this once (1 minute)</b>
-1️⃣ Tap <b>▶️ Start JomLocum</b> below
+1️⃣ Tap <b>▶️ Start LocumJom</b> below
 2️⃣ Choose your role and state
 3️⃣ (Optional) Add your phone number, shared only with a clinic or locum you accept
 4️⃣ (Optional) Upload your CV/Resume for a better locum request approval chance
@@ -211,9 +211,9 @@ Every job post here becomes a standard card you can filter and apply to in one t
 ${SISTER_LINE}
 
 ━━━━━━━━━━
-📣 <b>Selamat datang ke GP LocumJom, dikuasakan oleh JomLocum</b>
+📣 <b>Selamat datang ke GP LocumJom</b>
 Setiap iklan kerja dipaparkan sebagai kad standard yang mudah ditapis dan dimohon dengan satu tekan. Nombor telefon tidak pernah dipaparkan secara umum.
-<b>Buat sekali (1 minit):</b> tekan <b>▶️ Start JomLocum</b>, pilih peranan dan negeri, (pilihan) kongsi nombor telefon, hanya untuk klinik/locum yang anda terima, dan (pilihan) muat naik CV anda.`;
+<b>Buat sekali (1 minit):</b> tekan <b>▶️ Start LocumJom</b>, pilih peranan dan negeri, (pilihan) kongsi nombor telefon, hanya untuk klinik/locum yang anda terima, dan (pilihan) muat naik CV anda.`;
 
 // Owner 8 Dec: 💬 Feedback & Support (closed topic; messages go privately to admins through the bot)
 export const FEEDBACK_PIN = `💬 <b>Feedback &amp; Support</b>
@@ -227,22 +227,22 @@ Please don't DM admins directly. Using this button means every message is tracke
 export const FEEDBACK_ASK = `💬 <b>Write your feedback</b>
 Type your message: an error, a suggestion or a question. A screenshot is welcome (send it as a photo with a caption).
 
-It goes privately to the JomLocum admins only, together with your Telegram name, so we can reply to you here. No patient details, please.`;
+It goes privately to the LocumJom admins only, together with your Telegram name, so we can reply to you here. No patient details, please.`;
 
 /** Caption for the pinned DuitNow QR photo (Telegram caption limit: 1024 chars). */
 export const SUPPORT_CAPTION = `☕ <b>Keep GP LocumJom free for Malaysian GP clinics</b>
 
-This channel, the bot and the web app are run by one person. Hosting and upkeep cost up to <b>RM500 a month</b>. If JomLocum helped you find a locum or fill a slot, you can chip in any amount by DuitNow: scan the QR and pay to <b>SIMPLE COMPLEX VENTURE</b>.
+This channel, the bot and the web app are run by one person. Hosting and upkeep cost up to <b>RM500 a month</b>. If LocumJom helped you find a locum or fill a slot, you can chip in any amount by DuitNow: scan the QR and pay to <b>SIMPLE COMPLEX VENTURE</b>.
 
 Every ringgit keeps this free for the whole medical community. Thank you! 🙏
 
-<i>Sokong JomLocum: imbas QR DuitNow, sebarang jumlah. Terima kasih!</i>
+<i>Sokong LocumJom: imbas QR DuitNow, sebarang jumlah. Terima kasih!</i>
 <i>Voluntary contribution to the operator, not a tax-deductible donation.</i>`;
 
 /** Owner 8 Dec: short, direct reminder (pinned WITH notification = reaches every member; Telegram has no @all). */
 export const ONBOARD_SHORT = `📢 <b>GP LocumJom: 1-minute setup for all members</b>
 
-Tap <b>▶️ Start JomLocum</b> below → Agree → pick your role → pick your state. Done.
+Tap <b>▶️ Start LocumJom</b> below → Agree → pick your role → pick your state. Done.
 
 🩺 Doctors, MAs &amp; Clinic Assistants: matching locum jobs by DM, apply in one tap
 🏥 Clinics: applicants sent to you privately, no phone number shown
@@ -250,4 +250,4 @@ ${SISTER_LINE}
 
 ━━━━━━━━━━
 📢 <b>GP LocumJom: daftar 1 minit untuk semua ahli</b>
-Tekan <b>▶️ Start JomLocum</b> → Setuju → pilih peranan → pilih negeri. Siap.`;
+Tekan <b>▶️ Start LocumJom</b> → Setuju → pilih peranan → pilih negeri. Siap.`;

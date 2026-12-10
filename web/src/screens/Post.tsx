@@ -47,7 +47,7 @@ export default function Post({ s }: { s: Session }) {
   if (ok) return (
     <section className="card">
       <h2>{ok.status === "open" ? "✅ Your listing is live" : "🟡 Sent for a quick admin check"}</h2>
-      <p>Reference <code>{ok.ref}</code>. {ok.status === "open" ? "It is now in the Telegram group and on JomLocum. Applicants appear in 📋 My jobs and by Telegram DM." : "We will post it once approved."}</p>
+      <p>Reference <code>{ok.ref}</code>. {ok.status === "open" ? "It is now in the Telegram group and on LocumJom. Applicants appear in 📋 My jobs and by Telegram DM." : "We will post it once approved."}</p>
       <div className="actions"><a className="btn" href="#/my">Go to My jobs</a><button className="btn ghost" onClick={() => setOk(null)}>Post another</button></div>
     </section>
   );

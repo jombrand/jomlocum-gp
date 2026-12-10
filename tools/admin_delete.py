@@ -5,7 +5,7 @@ Run on your own computer, once:
     pip install telethon
     python3 admin_delete.py delete_ids.txt
 
-- delete_ids.txt: one message id per line (from the JomLocum backfill plan; ids only, no content).
+- delete_ids.txt: one message id per line (from the LocumJom backfill plan; ids only, no content).
 - You'll be asked for an API id + hash (create once at https://my.telegram.org → API development tools),
   then your phone number and the login code Telegram sends you. Nothing is sent anywhere except Telegram.
 - Afterwards delete the file jomlocum_admin.session (it is a login for your account).

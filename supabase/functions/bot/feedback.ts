@@ -58,7 +58,7 @@ export async function onFeedbackAdmin(ctx: Ctx, adminTgId: number, action: strin
   }
   await ctx.sql`insert into bot_state (tg_user_id, step, data) values (${adminTgId}, 'fb_reply', ${ctx.sql.json({ id })})
                 on conflict (tg_user_id) do update set step = 'fb_reply', data = excluded.data, updated_at = now()`;
-  await ctx.tg.send(adminTgId, `↩️ Type your reply to <b>${f.ref}</b>. It goes only to that member, from the JomLocum bot (your account stays private). /cancel to stop.`);
+  await ctx.tg.send(adminTgId, `↩️ Type your reply to <b>${f.ref}</b>. It goes only to that member, from the LocumJom bot (your account stays private). /cancel to stop.`);
   return true;
 }
 
@@ -67,7 +67,7 @@ export async function onAdminReply(ctx: Ctx, adminTgId: number, id: string, text
   const [f] = await ctx.sql`select ref, tg_user_id from feedback where id = ${id}`;
   await ctx.sql`delete from bot_state where tg_user_id = ${adminTgId}`;
   if (!f) return void await ctx.tg.send(adminTgId, "This feedback no longer exists.");
-  const r = await ctx.tg.send(Number(f.tg_user_id), `💬 <b>Reply from JomLocum admin</b> · ${f.ref}\n\n${esc(text)}`,
+  const r = await ctx.tg.send(Number(f.tg_user_id), `💬 <b>Reply from LocumJom admin</b> · ${f.ref}\n\n${esc(text)}`,
     { reply_markup: kb([[{ text: "💬 Write back", data: "fb:new" }]]) });
   if (r.ok) await ctx.sql`update feedback set status = 'replied', replied_at = now() where id = ${id}`;
   await ctx.tg.send(adminTgId, r.ok ? `✅ Reply sent to ${f.ref}.` : `✖ Could not deliver (the member blocked the bot): ${esc(r.description ?? "")}`);

@@ -19,7 +19,7 @@ export async function digestText(ctx: Ctx) {
      group by state order by n desc, state limit 5`;
   const [h] = await ctx.sql`select count(*)::int n from listings where status = 'open' and kind = 'permanent'`;
   if (!t.locum_dates && !h.n) return null;
-  const lines = [`🩺 <b>JomLocum this week</b>`, "",
+  const lines = [`🩺 <b>LocumJom this week</b>`, "",
     `📅 <b>${t.locum_dates}</b> locum date${t.locum_dates === 1 ? "" : "s"} open in the next 7 days (${t.doctor} doctor · ${t.ca} MA / clinic assistant)`,
     ...byState.map((s) => `   • ${esc(s.state)}: ${s.n}`),
     `💼 <b>${h.n}</b> hiring ad${h.n === 1 ? "" : "s"} open`, "",

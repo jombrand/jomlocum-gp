@@ -247,7 +247,7 @@ APC valid until: 31/12/2027`));
   await handleUpdate(ctx, cb(user(ADMIN, "Ame"), rb.callback_data!, 89));
   await handleUpdate(ctx, dm(user(ADMIN, "Ame"), "Thanks! Fixed now, please try again."));
   const back = lastTo(calls, 6101);
-  assert(back?.body.text.includes("Reply from JomLocum admin") && back.body.text.includes("Fixed now"), "reply relayed by the bot");
+  assert(back?.body.text.includes("Reply from LocumJom admin") && back.body.text.includes("Fixed now"), "reply relayed by the bot");
   assertEquals((await sql`select status from feedback where tg_user_id = 6101`)[0].status, "replied");
   assert(!calls.some((c) => c.body.chat_id === 6101 && JSON.stringify(c.body).includes(String(ADMIN))), "admin id never shown to the member");
 
@@ -617,7 +617,7 @@ Deno.test({ name: "D-52: locum fill check + survey, group nudge, weekly digest/s
   assertEquals((w as any).digest, "preview");
   assert(!calls.some((c) => c.method === "sendMessage" && c.body.chat_id === GROUP), "preview never posts in group");
   const adminTexts = calls.filter((c) => c.body.chat_id === ADMIN).map((c) => String(c.body.text));
-  assert(adminTexts.some((t) => t.includes("JomLocum this week") && t.includes("locum date")), adminTexts.join("\n---\n"));
+  assert(adminTexts.some((t) => t.includes("LocumJom this week") && t.includes("locum date")), adminTexts.join("\n---\n"));
   assert(adminTexts.some((t) => t.includes("Weekly stats") && t.includes("More Clinic Assistants in Klang please")), "stats include survey notes");
   await sql.end();
 });

@@ -23,7 +23,7 @@ const MENU = (env: Ctx["env"]) => ({
   keyboard: [
     [{ text: "🔎 Find Jobs" }, { text: "🔔 Job Alerts" }],
     [{ text: "✍️ Post a Job" }, { text: "📋 My Listings" }],
-    [{ text: "👤 Profile" }, { text: "📱 Open JomLocum", web_app: { url: env.WEB_URL } }],
+    [{ text: "👤 Profile" }, { text: "📱 Open LocumJom", web_app: { url: env.WEB_URL } }],
   ],
   resize_keyboard: true, is_persistent: true,
 });
@@ -732,7 +732,7 @@ async function onCallback(ctx: Ctx, cq: Any) {
         const open = await ctx.sql`select ref from listings where poster_id = ${p.id} and status = 'open'`;
         await ctx.sql`select fn_erase_profile(${p.id})`;
         for (const l of open) await syncCard(ctx, l.ref);
-        return void await ctx.tg.send(chat, "Your account was deleted. Thank you for using JomLocum.", { reply_markup: { remove_keyboard: true } });
+        return void await ctx.tg.send(chat, "Your account was deleted. Thank you for using LocumJom.", { reply_markup: { remove_keyboard: true } });
       }
       return;
     case "adm": return await onAdminCallback(ctx, cq, parts);

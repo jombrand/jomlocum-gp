@@ -1,4 +1,4 @@
-// JomLocum web/Mini App REST API. Public reads = public_listings/public_events projections only (F6).
+// LocumJom web/Mini App REST API. Public reads = public_listings/public_events projections only (F6).
 // Writes require a session token minted from verified Telegram initData or Login Widget data.
 import { json, friendly } from "../_shared/db.ts";
 import { verifyInitData, verifyLoginWidget, signSession, verifySession } from "../_shared/auth.ts";

@@ -81,7 +81,7 @@ export default function Job({ ref_, date, s }: { ref_: string; date?: string; s:
         <button className="btn ghost" onClick={share}>Share</button>
         {l.group_url && <a className="btn ghost" href={l.group_url}>View in Telegram group</a>}
       </div>
-      <p className="small muted">Your phone number is shared only if the poster accepts you. Report a problem: message @{BOT}.<br />Listings are posted by members and not verified by JomLocum. Check the job and the clinic before you start. <a href="#/privacy">Details</a></p>
+      <p className="small muted">Your phone number is shared only if the poster accepts you. Report a problem: message @{BOT}.<br />Listings are posted by members and not verified by LocumJom. Check the job and the clinic before you start. <a href="#/privacy">Details</a></p>
     </article>
   );
 }

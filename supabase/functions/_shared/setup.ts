@@ -75,7 +75,7 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
   ];
   await tg.call("setMyCommands", { commands, scope: { type: "all_private_chats" } });
   await tg.call("setMyCommands", { commands: [], scope: { type: "all_group_chats" } });
-  await tg.call("setChatMenuButton", { menu_button: { type: "web_app", text: "JomLocum", web_app: { url: o.webUrl } } });
+  await tg.call("setChatMenuButton", { menu_button: { type: "web_app", text: "LocumJom", web_app: { url: o.webUrl } } });
   await tg.call("setMyDescription", { description: "GP LocumJom: free medical locum & jobs service for Malaysian GP clinics (@malaysiaGP). Find jobs near you, get alerts, post a job in one message. Dental jobs: Dental LocumJom @malaysiadental." });
   await tg.call("setMyShortDescription", { short_description: "GP LocumJom · Medical locums & jobs in Malaysia · @malaysiaGP" });
   log.push("✔ commands, menu button, descriptions");

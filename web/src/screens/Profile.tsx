@@ -96,7 +96,7 @@ export default function Profile({ s }: { s: Session }) {
 
       {regKinds.length > 0 && (
         <fieldset><legend>Registration numbers (optional)</legend>
-          <p className="muted small">Shown to the clinic when you apply, so they can check it themselves. JomLocum does not verify it.</p>
+          <p className="muted small">Shown to the clinic when you apply, so they can check it themselves. LocumJom does not verify it.</p>
           {regKinds.map(([k, l]) => current[k] ? <p key={k} className="small">{l}: <b>{current[k]}</b></p> : null)}
           <div className="grid3">
             <select value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value })}><option value="">Number type…</option>{regKinds.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>

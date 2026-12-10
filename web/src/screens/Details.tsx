@@ -51,7 +51,7 @@ export default function Details({ s, first }: { s: Session; first?: boolean }) {
 
   return (
     <form className="card form" onSubmit={submit}>
-      <h2>{first ? "Add your details to use JomLocum" : "My details"}</h2>
+      <h2>{first ? "Add your details to use LocumJom" : "My details"}</h2>
       <p className="muted small">Free. One-time. Your phone and email are never shown publicly; your phone is shared only after an application is accepted.</p>
 
       <Field label="Full name (as registered)"><input required minLength={3} maxLength={100} autoComplete="name" value={f.full_name} onChange={(e) => set({ full_name: e.target.value })} /></Field>

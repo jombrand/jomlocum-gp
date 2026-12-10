@@ -23,7 +23,7 @@ import { ONBOARD_ANNOUNCE, ONBOARD_SHORT } from "../_shared/copy.ts";
 export async function announceOnboard(ctx: Ctx, confirm: boolean, variant: "full" | "short" = "full") {
   const action = variant === "short" ? "announce_onboard_short" : "announce_onboard";
   const text = variant === "short" ? ONBOARD_SHORT : ONBOARD_ANNOUNCE;
-  const markup = kb([[{ text: "▶️ Start JomLocum", url: `https://t.me/${ctx.env.TG_BOT_USERNAME}?start=ob_${variant === "short" ? "short" : "announce"}` }],
+  const markup = kb([[{ text: "▶️ Start LocumJom", url: `https://t.me/${ctx.env.TG_BOT_USERNAME}?start=ob_${variant === "short" ? "short" : "announce"}` }],
     ...(variant === "short" ? [] : [[{ text: "🌐 Open web app", url: ctx.env.WEB_URL }]])]);
   if (!confirm) {
     const sent: number[] = [];

@@ -54,14 +54,14 @@ function Posted() {
             <button className="btn ghost small" onClick={() => act(() => api(`/listings/${l.ref}`, { method: "PATCH", body: { status: "cancelled" } }))}>Cancel</button>
           </div>}
           <h4>Applicants ({l.applicants.length})</h4>
-          <p className="muted small">⚠️ Details are self-declared. JomLocum does not verify applicants: check their MMC / APC yourself before engaging.</p>
+          <p className="muted small">⚠️ Details are self-declared. LocumJom does not verify applicants: check their MMC / APC yourself before engaging.</p>
           {l.applicants.length === 0 && <p className="muted small">No applicants yet. We DM matching locums who have alerts on.</p>}
           {l.applicants.map((a: any) => (
             <div className="applicant" key={a.id}>
               <div>
                 <b>{a.name}</b> <Badge status={a.status} />{a.slot_date && <span className="muted small"> · 📅 for {date(a.slot_date)} only</span>}
                 <p className="muted small">{[SEG[a.segment] ?? a.segment, a.specialty, a.years_experience != null && `${a.years_experience} yrs`, a.rating_count && `⭐ ${Number(a.rating_avg).toFixed(1)} (${a.rating_count})`].filter(Boolean).join(" · ")}</p>
-                {(a.mdc_no || a.apc_no || a.ca_cert_no) && <p className="muted small">🔢 {[a.mdc_no && `MMC ${a.mdc_no}`, a.apc_no && `APC ${a.apc_no}`, a.ca_cert_no && `CA cert ${a.ca_cert_no}`].filter(Boolean).join(" · ")} (self-declared, not checked by JomLocum)</p>}
+                {(a.mdc_no || a.apc_no || a.ca_cert_no) && <p className="muted small">🔢 {[a.mdc_no && `MMC ${a.mdc_no}`, a.apc_no && `APC ${a.apc_no}`, a.ca_cert_no && `CA cert ${a.ca_cert_no}`].filter(Boolean).join(" · ")} (self-declared, not checked by LocumJom)</p>}
                 {a.message && <p className="small">“{a.message}”</p>}
                 {a.has_cv && <button className="btn ghost small" onClick={() => act(async () => { await api(`/applications/${a.id}/cv`, { method: "POST" }); alert("CV sent to your Telegram chat with the bot."); })}>📄 Send CV to my Telegram</button>}
                 {a.phone && <p>📞 <a href={`tel:${a.phone}`}>{a.phone}</a> · <a href={`https://wa.me/${a.phone.replace(/\D/g, "")}`}>WhatsApp</a></p>}

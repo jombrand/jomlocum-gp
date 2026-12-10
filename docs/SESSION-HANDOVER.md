@@ -1,4 +1,4 @@
-# Session handover · JomLocum GP (as of 10 Dec 2026)
+# Session handover · LocumJom GP (as of 10 Dec 2026)
 
 Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DECISIONS.md`.
 
