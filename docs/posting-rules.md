@@ -11,7 +11,7 @@
 | 🧑‍⚕️ Find Clinic Assistant Locum Jobs | bot (closed to members, D-38) | V cards (Clinic Assistant) |
 | 🙋 Available to Work (Promote Yourself) | **members** | availability posts → A cards in the same topic |
 | 💼 Post Hiring Ads | **members** | permanent / part-time openings → P card; raw deleted |
-| 📋 View Hiring Listings | bot (closed to members, D-38) | P cards, header "💼 HIRING DENTIST/Clinic Assistant" |
+| 📋 View Hiring Listings | bot (closed to members, D-38) | P cards, header "💼 HIRING DOCTOR|MEDICAL ASSISTANT|CLINIC ASSISTANT" |
 | 🛍 Suppliers New Catalog & Promos | **members** (non-doctor/Clinic Assistant) | admin approval → bot reposts as S-ref promo (links kept) |
 | 📅 Medical Events | bot | E cards + pinned calendar (legacy "Medical Courses & Events" closed) |
 
@@ -27,7 +27,7 @@ Missing → bot asks with buttons. Phone numbers, links and emails are removed (
 ## D. Card formats (HTML parse mode)
 ### D1 Locum vacancy
 ```
-<b>🩺 DENTIST LOCUM</b> · <code>V0123</code>
+<b>🩺 DOCTOR LOCUM</b> · <code>V0123</code>
 <b>🟢 OPEN</b>
 
 🏥 Klinik Senyum
@@ -43,7 +43,7 @@ Missing → bot asks with buttons. Phone numbers, links and emails are removed (
 #locum #doctor #selangor #petaling #dec2026 #v0123
 [✋ Apply → t.me/<bot>?start=apply_V0123] [🔎 More jobs → web]
 ```
-Clinic Assistant: header `🧑‍⚕️ Clinic Assistant LOCUM`. Permanent: `💼 HIRING · DENTIST|Clinic Assistant`, date line `📅 Permanent / part-time`, tag `#hiring`.
+MA: `💉 MEDICAL ASSISTANT LOCUM`. Clinic Assistant: `🧑‍⚕️ CLINIC ASSISTANT LOCUM`. Permanent: `💼 HIRING DOCTOR|MEDICAL ASSISTANT|CLINIC ASSISTANT`, date line `📅 Permanent / part-time`, tag `#hiring`.
 ### D2 Available
 Header `🙋 AVAILABLE TO WORK · DOCTOR|MEDICAL ASSISTANT|CLINIC ASSISTANT`, first line `👤 <name>`, button `📩 Contact this locum` (clinics only).
 ### D3 Event

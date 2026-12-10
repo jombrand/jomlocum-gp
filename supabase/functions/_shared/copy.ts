@@ -61,7 +61,7 @@ export const PINNED_RULES = `<b>📌 How this group works</b>
 <b>Clinics / employers</b>
 • Locum openings → <b>✍️ Post Locum Job Listings</b>
 • Permanent / part-time jobs → <b>💼 Post Hiring Ads</b>
-🩺 / 💉 / 📋 are view-only: the bot posts the checked listings there.
+🩺 / 💉 / 📋 are view-only: the bot posts the formatted listings there.
 Posted in the wrong topic? The bot moves it to the right one.
 Copy the pinned template in each topic, fill it in, send. The bot turns it into a standard card within seconds and asks you if anything is missing.
 
@@ -165,7 +165,7 @@ ${a("feedback", "💬 Feedback & Support")}: private messages to the admins (ple
 
 /** D-38: pinned in the view-only topics (🩺 / 💉 / 📋). Members read + Apply; posting happens in ✍️ / 💼. */
 export function viewOnlyNotice(postLink: string, postLabel: string, bot: string): string {
-  return `👀 <b>View only.</b> Every listing here is checked and posted by @${bot} in one standard format.
+  return `👀 <b>View only.</b> Every listing here is posted by @${bot} in one standard format. Listings come from members: check the job and the clinic before you start.
 
 ✋ <b>To apply:</b> tap ✋ Apply under a card.
 ✍️ <b>To post a job:</b> use <a href="${postLink}">${postLabel}</a>. The bot formats it and posts it here.
@@ -184,9 +184,9 @@ export const CV_BAD = "Please send a PDF, Word (.doc/.docx), JPG or PNG file und
 export const CV_PHOTO = "Please send your CV as a file (📎 → File) so it stays readable, not as a photo.";
 
 // D-37 onboarding campaign (HELD: sent only via cron ?job=announce_onboard&confirm=yes after owner OK)
-export const ONBOARD_ANNOUNCE = `📣 <b>Malaysia GP & Medical Locum is now powered by JomLocum</b>
+export const ONBOARD_ANNOUNCE = `📣 <b>Welcome to Malaysia GP & Medical Locum, powered by JomLocum</b>
 
-Every job post here now becomes a standard card you can filter and apply to in one tap. Phone numbers are no longer shown publicly.
+Every job post here becomes a standard card you can filter and apply to in one tap. Phone numbers are never shown publicly.
 
 <b>Do this once (1 minute)</b>
 1️⃣ Tap <b>▶️ Start JomLocum</b> below
@@ -200,8 +200,8 @@ Every job post here now becomes a standard card you can filter and apply to in o
 🙋 Free to locum? Post your dates in 🙋 Available to Work
 
 ━━━━━━━━━━
-📣 <b>Malaysia GP & Medical Locum kini menggunakan JomLocum</b>
-Setiap iklan kerja kini dipaparkan sebagai kad standard yang mudah ditapis dan dimohon dengan satu tekan. Nombor telefon tidak lagi dipaparkan secara umum.
+📣 <b>Selamat datang ke Malaysia GP & Medical Locum, dikuasakan oleh JomLocum</b>
+Setiap iklan kerja dipaparkan sebagai kad standard yang mudah ditapis dan dimohon dengan satu tekan. Nombor telefon tidak pernah dipaparkan secara umum.
 <b>Buat sekali (1 minit):</b> tekan <b>▶️ Start JomLocum</b>, pilih peranan dan negeri, (pilihan) kongsi nombor telefon, hanya untuk klinik/locum yang anda terima, dan (pilihan) muat naik CV anda.`;
 
 // Owner 8 Dec: 💬 Feedback & Support (closed topic; messages go privately to admins through the bot)
