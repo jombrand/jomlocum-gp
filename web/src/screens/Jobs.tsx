@@ -54,6 +54,7 @@ export default function Jobs({ s }: { s: Session }) {
       <section className="hero">
         <h1>Medical locums & jobs across Malaysia</h1>
         <p>Every listing from <a href={`https://t.me/${GROUP}`}>@{GROUP}</a>, sorted and searchable. Free for doctors, medical assistants, clinic assistants and clinics.</p>
+        <p className="small muted">🦷 Dental jobs? Visit <a href="https://dental.locumjom.com">Dental LocumJom</a> (<a href="https://t.me/malaysiadental">@malaysiadental</a>).</p>
       </section>
 
       <section className="filters card" aria-label="Filters">

@@ -23,7 +23,7 @@ const MENU = (env: Ctx["env"]) => ({
   keyboard: [
     [{ text: "🔎 Find Jobs" }, { text: "🔔 Job Alerts" }],
     [{ text: "✍️ Post a Job" }, { text: "📋 My Listings" }],
-    [{ text: "👤 Profile" }, { text: "📱 Open LocumJom", web_app: { url: env.WEB_URL } }],
+    [{ text: "👤 Profile" }, { text: "📱 Open GP LocumJom", web_app: { url: env.WEB_URL } }],
   ],
   resize_keyboard: true, is_persistent: true,
 });
