@@ -19,17 +19,17 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 - D-53/D-54 ported from dental (no admin verification; job provider + applicant verify; disclaimer; privacy v3). Migration 0020 applied, functions redeployed, rules pin edited in place.
 - selftest ✔ (10 cases, dry run, Telegram stubbed). Fixed dental fixture in selftest hiring case.
 
-## Open (owner)
-1. TLS cert for gp.locumjom.com NOT valid yet (10 Dec 15:20 UTC: Supabase pg_net → 'SSL peer certificate not OK'; http:// serves 200, no redirect). Pages on + main merged + pages build ✔. Wait for GitHub cert, then tick Enforce HTTPS; if stuck >24 h remove + re-add custom domain. Check: `q "select net.http_get('https://gp.locumjom.com/duitnow.jpg')"` → status 200.
-2. ✔ BotFather privacy disabled · ✔ Approve new members on (probe clean).
-4. BotFather `/setdomain` → gp.locumjom.com (Login Widget).
-5. ANTHROPIC_API_KEY not set → moderation = rules only (model "rules"). Optional; add as function secret for Claude classifier.
-6. Bot avatar.
+## Status 10 Dec (end of session)
+- LIVE: Supabase, bot, web (gp.locumjom.com, privacy v3), group setup complete incl. DuitNow QR (bundled bytes, _shared/duitnow_qr.ts). Selftest ✔. Avatar set (brand/).
+- TLS: phone in MY loads clean; Supabase (SG) pg_net still 'SSL peer certificate not OK' at 15:45 UTC (cert valid LE YR2 chain). No longer blocks anything.
 
-## Open (Claude, after owner 1)
-- Re-run pages workflow (`gh api -X POST repos/jombrand/jomlocum-gp/actions/workflows/pages.yml/dispatches -f ref=main`), check site.
-- After cert: `post "setup&phase=group"` → only the DuitNow QR is left (URL first, then fallback: function downloads + multipart upload). Idempotent (app_kv pin:*).
-- `post selftest`.
+## Open (owner)
+1. Both admins press Start on @GPLocumJomBot (0 profiles: admin DMs for promo/event approval + feedback can't reach you).
+2. Smoke test: post the ✍️ template once → card in 🩺 → apply from a 2nd account → accept.
+3. Onboarding announcement: `post "announce_onboard"` = preview to admin DMs; `&confirm=yes` posts + pins (owner OK).
+4. Optional: ANTHROPIC_API_KEY function secret (moderation is rules-only now).
+5. Copy name mismatch: group title "Malaysia GP Locum/Vacancies/Offers" vs copy "Malaysia GP & Medical Locum". Pick one.
+6. 💬 topic: QR pinned after feedback pin → QR shows as top pin. Re-pin the feedback message by hand if the button should be on top.
 
 ## Sync with dental
 GP mirrors dental decisions. Dental repo jombrand/jomlocum (read-only clone: `git clone https://github.com/jombrand/jomlocum`). Last synced: D-54 (dental 0bf6cc1, branch claude/magical-allen-seksps). Port = `git diff` → `patch -p1 -F3` → fix rejects + MDC→MMC, DSA→CA/MA, dental→medical, Dental Act→Medical Act 1971.
