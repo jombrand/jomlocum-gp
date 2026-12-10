@@ -24,9 +24,10 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 - TLS: phone in MY loads clean; Supabase (SG) pg_net still 'SSL peer certificate not OK' at 15:45 UTC (cert valid LE YR2 chain). No longer blocks anything.
 
 ## Open (owner)
-1. Both admins press Start on @GPLocumJomBot (0 profiles: admin DMs for promo/event approval + feedback can't reach you).
+1. ✔ Both admins started the bot.
+- Brand: LocumJom (D-G3), GP LocumJom / Dental LocumJom, cross-marketing (D-G2). Dental session notified to mirror.
 2. Smoke test: post the ✍️ template once → card in 🩺 → apply from a 2nd account → accept.
-3. Onboarding announcement: `post "announce_onboard"` = preview to admin DMs; `&confirm=yes` posts + pins (owner OK).
+3. ✔ Short onboarding announcement posted + pinned with notification in General (msg 39, 10 Dec 16:20 UTC). Full version unused.
 4. Optional: ANTHROPIC_API_KEY function secret (moderation is rules-only now).
 5. Copy name mismatch: group title "Malaysia GP Locum/Vacancies/Offers" vs copy "Malaysia GP & Medical Locum". Pick one.
 6. 💬 topic: QR pinned after feedback pin → QR shows as top pin. Re-pin the feedback message by hand if the button should be on top.
