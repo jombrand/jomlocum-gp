@@ -7,7 +7,8 @@ export class Tg {
   private last = 0;
   constructor(private token: string, private f: Fetch = fetch, private minGapMs = 35) {}
 
-  async call<T = unknown>(method: string, body: Record<string, unknown> = {}): Promise<TgResult<T>> {
+  /** body: JSON params, or FormData for file uploads (multipart). */
+  async call<T = unknown>(method: string, body: Record<string, unknown> | FormData = {}): Promise<TgResult<T>> {
     const wait = this.last + this.minGapMs - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     this.last = Date.now();
@@ -16,8 +17,7 @@ export class Tg {
       try {
         const res = await this.f(`https://api.telegram.org/bot${this.token}/${method}`, {
           method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(body),
+          ...(body instanceof FormData ? { body } : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
         });
         j = await res.json();
       } catch (e) {

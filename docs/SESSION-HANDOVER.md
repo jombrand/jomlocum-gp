@@ -20,16 +20,15 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 - selftest ✔ (10 cases, dry run, Telegram stubbed). Fixed dental fixture in selftest hiring case.
 
 ## Open (owner)
-1. GitHub Pages OFF → deploy-pages 404. Settings → Pages → Source **GitHub Actions**, domain `gp.locumjom.com`, Enforce HTTPS.
-2. BotFather `/setprivacy` → @GPLocumJomBot → **Disable** (bot can't read group posts otherwise → intake dead).
-3. Group: turn on **Approve new members** (join screening).
+1. TLS cert for gp.locumjom.com NOT valid yet (10 Dec 15:20 UTC: Supabase pg_net → 'SSL peer certificate not OK'; http:// serves 200, no redirect). Pages on + main merged + pages build ✔. Wait for GitHub cert, then tick Enforce HTTPS; if stuck >24 h remove + re-add custom domain. Check: `q "select net.http_get('https://gp.locumjom.com/duitnow.jpg')"` → status 200.
+2. ✔ BotFather privacy disabled · ✔ Approve new members on (probe clean).
 4. BotFather `/setdomain` → gp.locumjom.com (Login Widget).
 5. ANTHROPIC_API_KEY not set → moderation = rules only (model "rules"). Optional; add as function secret for Claude classifier.
 6. Bot avatar.
 
 ## Open (Claude, after owner 1)
 - Re-run pages workflow (`gh api -X POST repos/jombrand/jomlocum-gp/actions/workflows/pages.yml/dispatches -f ref=main`), check site.
-- Re-run `post "setup&phase=group"` → only the DuitNow QR is left (photo URL = WEB_URL/duitnow.jpg). Idempotent (app_kv pin:*).
+- After cert: `post "setup&phase=group"` → only the DuitNow QR is left (URL first, then fallback: function downloads + multipart upload). Idempotent (app_kv pin:*).
 - `post selftest`.
 
 ## Sync with dental

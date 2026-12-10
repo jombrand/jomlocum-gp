@@ -183,7 +183,18 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
     }
     if (!done) {
       if (!sp) await tg.call("unpinAllForumTopicMessages", { chat_id: gid, message_thread_id: fid });
-      const m = await tg.call<{ message_id: number }>("sendPhoto", { chat_id: gid, message_thread_id: fid, photo: qr, caption: SUPPORT_CAPTION, parse_mode: "HTML" });
+      let m = await tg.call<{ message_id: number }>("sendPhoto", { chat_id: gid, message_thread_id: fid, photo: qr, caption: SUPPORT_CAPTION, parse_mode: "HTML" });
+      if (!m.ok) {   // Telegram could not fetch the URL (new domain / TLS): download it ourselves and upload the bytes
+        try {
+          const img = await fetch(qr);
+          if (img.ok) {
+            const fd = new FormData();
+            for (const [k, v] of Object.entries({ chat_id: gid, message_thread_id: fid, caption: SUPPORT_CAPTION, parse_mode: "HTML" })) fd.append(k, String(v));
+            fd.append("photo", new Blob([await img.arrayBuffer()], { type: "image/jpeg" }), "duitnow.jpg");
+            m = await tg.call<{ message_id: number }>("sendPhoto", fd);
+          }
+        } catch (e) { log.push(`✖ support QR download: ${String((e as Error)?.message ?? e).slice(0, 80)}`); }
+      }
       if (m.ok) {
         await tg.call("pinChatMessage", { chat_id: gid, message_id: m.result!.message_id, disable_notification: true });
         await sql`insert into app_kv values ('pin:support', ${sql.json({ message_id: m.result!.message_id })}) on conflict (key) do update set value = excluded.value`;

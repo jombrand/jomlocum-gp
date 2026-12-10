@@ -361,3 +361,12 @@ Deno.test("D-53: applicant summary passes self-declared numbers, never a 'verifi
   assert(s.includes("🔢 MMC 12345 · APC 13093 (self-declared)"));
   assert(!s.includes("verified"));
 });
+
+Deno.test("Tg: FormData body is sent as multipart (no JSON header)", async () => {
+  const { Tg } = await import("../_shared/tg.ts");
+  let seen: RequestInit | undefined;
+  const f = (async (_u: string, init: RequestInit) => { seen = init; return new Response(JSON.stringify({ ok: true, result: { message_id: 1 } })); }) as typeof fetch;
+  const fd = new FormData(); fd.append("chat_id", "1"); fd.append("photo", new Blob([new Uint8Array([1])]), "x.jpg");
+  const r = await new Tg("1:T", f, 0).call("sendPhoto", fd);
+  if (!r.ok || !(seen?.body instanceof FormData) || seen?.headers) throw new Error("multipart not passed through");
+});
