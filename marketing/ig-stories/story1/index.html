@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <!-- Story 1/3 · Hook: GP locum shifts in one group → real topic list → real card (card.ts output) → one-tap Apply -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <div id="brand" class="brand clip" data-start="0" data-duration="10" data-track-index="0">
+        <img src="assets/avatar.png" alt="" />
+        <div><b>GP LocumJom</b><small>@malaysiaGP · Telegram</small></div>
+      </div>
+
+      <div id="hl" class="hl clip" data-start="0" data-duration="10" data-track-index="1">
+        <div class="set" id="h1a"><h1>GP locum shifts.<br /><em>One group.</em></h1><p>Free for doctors, MAs, clinic assistants &amp; clinics in Malaysia.</p></div>
+        <div class="set" id="h1b"><h1>Every job in<br /><em>one clear card.</em></h1><p>Area, date, time and rate. No guessing.</p></div>
+        <div class="set" id="h1c"><h1>Apply in<br /><em>one tap.</em></h1><p>Your phone stays private until the clinic accepts.</p></div>
+      </div>
+
+      <div id="phone" class="phone clip" data-start="0" data-duration="10" data-track-index="2" data-layout-allow-overflow>
+        <div class="screen">
+          <div class="pane" id="paneTopics" data-layout-allow-occlusion>
+            <div class="bar"><div class="ava"><img src="assets/avatar.png" alt="" /></div><div><div class="ttl">GP LocumJom</div><div class="sub">Topics</div></div></div>
+            <div class="topics">
+              <div class="row" id="r1"><div class="ic">🩺</div><div><div class="t">Find Doctor Locum Jobs</div><div class="s">🟢 Klinik Senyum · Puchong · RM40/hr</div></div></div>
+              <div class="row" id="r2"><div class="ic">💉</div><div><div class="t">Find MA &amp; Clinic Assistant Jobs</div><div class="s">Cheras · RM12/hr</div></div></div>
+              <div class="row" id="r3"><div class="ic">📋</div><div><div class="t">View Hiring Listings</div><div class="s">Full-time MO · Georgetown</div></div></div>
+              <div class="row" id="r4"><div class="ic">✍️</div><div><div class="t">Post Locum Job Listings</div><div class="s">Clinics post here in one message</div></div></div>
+              <div class="row" id="r5"><div class="ic">🙋</div><div><div class="t">Available to Work</div><div class="s">Tell clinics you're free</div></div></div>
+              <div class="row" id="r6"><div class="ic">📅</div><div><div class="t">Medical Events</div><div class="s">CPD courses &amp; talks</div></div></div>
+            </div>
+          </div>
+          <div class="pane" id="paneChat" data-layout-allow-occlusion>
+            <div class="bar"><span class="back">‹</span><div class="ava"><img src="assets/avatar.png" alt="" /></div><div><div class="ttl">🩺 Find Doctor Locum Jobs</div><div class="sub">GP LocumJom</div></div></div>
+            <div class="chat">
+              <div class="bubble" id="card"><div class="from">GP LocumJom</div><b>🩺 DOCTOR LOCUM</b> · <code>V0123</code>
+<b>🟢 OPEN</b>
+
+<span class="ln">🏥 Klinik Senyum</span>
+<span class="ln">📍 Puchong, Petaling, Selangor</span>
+<span class="ln">📅 Sat 19 Dec 2026 · 9:00 AM–6:00 PM</span>
+<span class="ln">      Sun 20 Dec 2026 · Full day</span>
+<span class="ln">💰 RM40/hr or 40% (whichever is higher)</span>
+<span class="ln">👤 Contact: Dr Lim</span>
+
+<span class="tags">#locum #doctor #selangor #petaling</span></div>
+              <div class="kb" id="kb"><span id="apply">✋ Apply</span><span>🔎 More jobs</span></div>
+            </div>
+            <div class="toast" id="toast" style="bottom: 380px">✅ Applied to V0123<br /><span style="font-weight:400;color:#c9d6e2">The clinic gets your profile. Contact is shared when they accept.</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cursor" class="cursor clip" data-layout-allow-occlusion data-start="0" data-duration="10" data-track-index="3"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      // start states (immediate, outside the timeline so frame 0 is right)
+      gsap.set("#h1b, #h1c", { opacity: 0, y: 30 });
+      gsap.set("#paneChat", { xPercent: 100 });
+      gsap.set("#card", { opacity: 0, y: 40, scale: 0.96, transformOrigin: "0% 100%" });
+      gsap.set("#kb, #toast", { opacity: 0, y: 30 });
+      gsap.set("#cursor", { x: 1180, y: 1500 });
+      // beat 1: hook (frame 0 already reads), phone rises
+      tl.from("#phone", { y: 520, duration: 0.7, ease: "power3.out" }, 0.25);
+      tl.from(".topics .row", { opacity: 0, x: 40, duration: 0.35, stagger: 0.09, ease: "power2.out" }, 0.6);
+      // cursor taps 🩺 topic
+      tl.to("#cursor", { x: 500, y: 915, duration: 0.6, ease: "power2.inOut" }, 2.1);
+      tl.to("#cursor", { scale: 0.8, duration: 0.1, yoyo: true, repeat: 1 }, 2.75);
+      tl.to("#r1", { backgroundColor: "#d3e6f7", duration: 0.15 }, 2.8);
+      tl.to("#paneChat", { xPercent: 0, duration: 0.45, ease: "power3.inOut" }, 3.0);
+      tl.to("#paneTopics", { autoAlpha: 0, duration: 0.05 }, 3.45);
+      tl.to("#cursor", { x: 1180, y: 1300, duration: 0.5, ease: "power2.in" }, 3.0);
+      // beat 2: the card
+      tl.to("#h1a", { opacity: 0, y: -30, duration: 0.3 }, 3.1);
+      tl.to("#h1b", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.3);
+      tl.to("#card", { opacity: 1, y: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" }, 3.55);
+      tl.from("#card .ln", { opacity: 0, x: -16, duration: 0.25, stagger: 0.12 }, 3.85);
+      tl.to("#kb", { opacity: 1, y: 0, duration: 0.3 }, 4.7);
+      // beat 3: tap Apply
+      tl.to("#cursor", { x: 340, y: 1440, duration: 0.6, ease: "power2.inOut" }, 5.5);
+      tl.to("#h1b", { opacity: 0, y: -30, duration: 0.3 }, 5.9);
+      tl.to("#h1c", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 6.1);
+      tl.to("#cursor", { scale: 0.8, duration: 0.1, yoyo: true, repeat: 1 }, 6.3);
+      tl.to("#apply", { backgroundColor: "#d9412c", duration: 0.15 }, 6.35);
+      tl.to("#toast", { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" }, 6.6);
+      tl.to("#cursor", { x: 1180, y: 1700, duration: 0.6, ease: "power2.in" }, 7.4);
+      tl.to("#phone", { y: -12, duration: 2.0, ease: "sine.inOut" }, 7.6);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

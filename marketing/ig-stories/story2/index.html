@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/style.css" />
+    <style>
+      .tag { display: inline-block; margin-bottom: 18px; padding: 8px 20px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 26px; font-weight: 700; letter-spacing: .02em; }
+      .web { position: absolute; inset: 0; background: #f3f5f7; }
+      .web img { position: absolute; left: 0; top: 0; width: 100%; }
+      .notif { position: absolute; left: 22px; right: 22px; top: 22px; z-index: 5; background: rgba(250,251,252,.97); border-radius: 30px; padding: 22px 24px;
+        display: flex; gap: 18px; align-items: center; box-shadow: 0 14px 34px rgba(0,0,0,.28); }
+      .notif img { width: 66px; height: 66px; border-radius: 16px; }
+      .notif b { font-size: 26px; } .notif div div { font-size: 25px; color: #3b4a58; }
+    </style>
+  </head>
+  <body>
+    <!-- Story 2/3 · How it works: clinic posts one message → card; doctor gets a DM alert; web app search (real screens, demo data). Bot texts = intake.ts / service.ts. -->
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14" data-width="1080" data-height="1920">
+      <div id="brand" class="brand clip" data-start="0" data-duration="14" data-track-index="0">
+        <img src="assets/avatar.png" alt="" />
+        <div><b>GP LocumJom</b><small>How it works</small></div>
+      </div>
+
+      <div id="hl" class="hl clip" data-start="0" data-duration="14" data-track-index="1">
+        <div class="set" id="hA"><span class="tag">1 · CLINICS</span><h1>Post a job in<br /><em>one message.</em></h1><p>The bot turns it into a clean card. Free.</p></div>
+        <div class="set" id="hB"><span class="tag">2 · DOCTORS, MAs &amp; CAs</span><h1>Matching jobs<br /><em>straight to your DM.</em></h1><p>Pick your role and state once.</p></div>
+        <div class="set" id="hC"><span class="tag">3 · WEB APP</span><h1>Search &amp; filter<br /><em>every listing.</em></h1><p>gp.locumjom.com · same account as Telegram.</p></div>
+      </div>
+
+      <div id="phone" class="phone clip" data-start="0" data-duration="14" data-track-index="2" data-layout-allow-overflow>
+        <div class="screen">
+          <div class="pane" id="pA" data-layout-allow-occlusion>
+            <div class="bar"><span class="back">‹</span><div class="ava"><img src="assets/avatar.png" alt="" /></div><div><div class="ttl">✍️ Post Locum Job Listings</div><div class="sub">GP LocumJom</div></div></div>
+            <div class="chat">
+              <div class="bubble mine" id="raw">Need locum doctor Sat 19/12 &amp; Sun 20/12, 9am–6pm, Puchong. RM40/hr or 40%. Klinik Senyum, contact Dr Lim</div>
+              <div class="bubble" id="ok" style="margin-top:22px"><div class="from">GP LocumJom</div>✅ Dr Lim, your post is live as <b>V0123</b>.</div>
+              <div class="bubble" id="card2" style="margin-top:22px"><div class="from">GP LocumJom · in 🩺 Find Doctor Locum Jobs</div><b>🩺 DOCTOR LOCUM</b> · <code>V0123</code>
+<b>🟢 OPEN</b>
+🏥 Klinik Senyum
+📍 Puchong, Petaling, Selangor
+📅 Sat 19 Dec 2026 · 9:00 AM–6:00 PM
+💰 RM40/hr or 40% (whichever is higher)</div>
+            </div>
+          </div>
+          <div class="pane" id="pB" data-layout-allow-occlusion data-layout-allow-overlap>
+            <div class="bar"><span class="back">‹</span><div class="ava"><img src="assets/avatar.png" alt="" /></div><div><div class="ttl">GP LocumJom</div><div class="sub">bot</div></div></div>
+            <div class="chat">
+              <div class="bubble" id="alert"><b>🔔 New job matching your alert</b>
+
+<b>🩺 DOCTOR LOCUM</b> · <code>V0124</code>
+<b>🟢 OPEN</b>
+🏥 Klinik Mesra
+📍 Subang Jaya, Petaling, Selangor
+📅 Sun 13 Dec 2026 · 9:00 AM–6:00 PM
+💰 RM45/hr or 40% (whichever is higher)</div>
+              <div class="kb" id="kb2"><span>✋ Apply</span><span>🔎 More jobs</span></div>
+            </div>
+            <div class="notif" id="notif" data-layout-allow-occlusion data-layout-allow-overlap><img src="assets/avatar.png" alt="" /><div><b>GP LocumJom</b><div>🔔 New job matching your alert</div></div></div>
+          </div>
+          <div class="pane web" id="pC" data-layout-allow-occlusion>
+            <img id="w1" src="assets/jobs.png" alt="LocumJom web app: jobs list" />
+            <img id="w2" src="assets/job.png" alt="LocumJom web app: job detail" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      gsap.set("#hB, #hC", { opacity: 0, y: 30 });
+      gsap.set("#pB, #pC", { xPercent: 100 });
+      gsap.set("#ok, #card2, #alert, #kb2", { opacity: 0, y: 30 });
+      gsap.set("#notif", { yPercent: -160 });
+      gsap.set("#w2", { opacity: 0 });
+      // beat A · clinic posts (0–4 s)
+      tl.from("#phone", { y: 480, duration: 0.6, ease: "power3.out" }, 0.1);
+      tl.from("#raw", { opacity: 0, y: 40, scale: 0.95, transformOrigin: "100% 100%", duration: 0.4, ease: "back.out(1.5)" }, 0.6);
+      tl.to("#ok", { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 1.5);
+      tl.to("#card2", { opacity: 1, y: 0, duration: 0.45, ease: "back.out(1.3)" }, 2.0);
+      // beat B · DM alert (4–8 s)
+      tl.to("#hA", { opacity: 0, y: -30, duration: 0.3 }, 4.8);
+      tl.to("#hB", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 5.0);
+      tl.to("#pB", { xPercent: 0, duration: 0.45, ease: "power3.inOut" }, 4.9);
+      tl.to("#pA", { autoAlpha: 0, duration: 0.05 }, 5.35);
+      tl.to("#notif", { yPercent: 0, duration: 0.45, ease: "back.out(1.4)" }, 5.5);
+      tl.to("#alert", { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 6.2);
+      tl.to("#kb2", { opacity: 1, y: 0, duration: 0.3 }, 6.7);
+      tl.to("#notif", { yPercent: -160, duration: 0.35, ease: "power2.in" }, 7.6);
+      // beat C · web app (8–12 s), real screens
+      tl.to("#hB", { opacity: 0, y: -30, duration: 0.3 }, 9.6);
+      tl.to("#hC", { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 9.8);
+      tl.to("#pC", { xPercent: 0, duration: 0.45, ease: "power3.inOut" }, 9.7);
+      tl.to("#pB", { autoAlpha: 0, duration: 0.05 }, 10.15);
+      tl.to("#w1", { y: -260, duration: 1.4, ease: "power2.inOut" }, 10.4);
+      tl.to("#w2", { opacity: 1, duration: 0.35 }, 12.0);
+      tl.to("#w1", { opacity: 0, duration: 0.35 }, 12.0);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
