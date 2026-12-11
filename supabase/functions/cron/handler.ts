@@ -14,10 +14,26 @@ import { sendFillChecks } from "../_shared/fill.ts";
 import { adminWatch } from "./admin_watch.ts";
 import { type Ctx, syncCard, flushAlerts, syncEvent, refreshCalendar } from "../_shared/service.ts";
 import { kb } from "../_shared/tg.ts";
+import { esc } from "../_shared/card.ts";
 import { json } from "../_shared/db.ts";
 import { runSetup, type Phase } from "../_shared/setup.ts";
 import { runSelftest } from "./selftest.ts";
-import { ONBOARD_ANNOUNCE, ONBOARD_SHORT } from "../_shared/copy.ts";
+import { ONBOARD_ANNOUNCE, ONBOARD_SHORT, INVITE, inviteWa } from "../_shared/copy.ts";
+
+/** Owner 11 Dec: forwardable join invite → admins' DMs only (never the group). Telegram version with buttons + WhatsApp text. */
+export async function sendInvite(ctx: Ctx) {
+  const g = ctx.env.TG_GROUP_USERNAME, b = ctx.env.TG_BOT_USERNAME;
+  const markup = kb([[{ text: "👉 Join GP LocumJom", url: `https://t.me/${g}` }], [{ text: "🔔 Job alerts by DM", url: `https://t.me/${b}?start=ob_invite` }]]);
+  const sent: number[] = [];
+  for (const a of ctx.env.TG_ADMIN_IDS) {
+    const r = await ctx.tg.send(a, INVITE, { reply_markup: markup });
+    if (r.ok) {
+      sent.push(a);
+      await ctx.tg.send(a, `📋 <b>WhatsApp version</b> (tap to copy):\n\n<pre>${esc(inviteWa(g, b))}</pre>`);
+    }
+  }
+  return { invite_sent_to: sent.length };
+}
 
 /** D-37 onboarding announcement. Default = preview to admins' DMs only. Group post + pin needs confirm=yes (owner OK). Sent once. */
 export async function announceOnboard(ctx: Ctx, confirm: boolean, variant: "full" | "short" = "full") {
@@ -86,6 +102,7 @@ export async function handleCron(ctx: Ctx, req: Request) {
   if (req.headers.get("x-cron-secret") !== ctx.env.CRON_SECRET) return new Response("forbidden", { status: 403 });
   const job = new URL(req.url).searchParams.get("job") ?? "tick";
   if (job === "selftest") return json(await runSelftest(ctx));
+  if (job === "invite") return json(await sendInvite(ctx));
   if (job === "announce_onboard") { const q = new URL(req.url).searchParams; return json(await announceOnboard(ctx, q.get("confirm") === "yes", q.get("v") === "short" ? "short" : "full")); }
   if (job === "backup") return json(await runBackup(ctx));
   if (job === "weekly") return json(await runWeekly(ctx, new URL(req.url).searchParams.get("preview") === "1"));

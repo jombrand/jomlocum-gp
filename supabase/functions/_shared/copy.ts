@@ -253,3 +253,47 @@ ${SISTER_LINE}
 ━━━━━━━━━━
 📢 <b>GP LocumJom: daftar 1 minit untuk semua ahli</b>
 Tekan <b>▶️ Start LocumJom</b> → Setuju → pilih peranan → pilih negeri. Siap.`;
+
+/** Owner 11 Dec: invite to JOIN the group. Bot DMs it to admins (cron ?job=invite) → admins forward to other chats; URL buttons survive forwarding.
+ *  INVITE_WA = same text with plain links for WhatsApp (no buttons there). */
+export const INVITE = `🩺 <b>Join GP LocumJom: free locum and jobs group for Malaysian GP clinics</b>
+
+For doctors (GP / MO), medical assistants, clinic assistants and clinic owners.
+• Locum shifts and permanent jobs, posted daily
+• Every post in one clear format: area, date, time, rate
+• Apply in one tap; your phone stays private until the clinic accepts
+• Job alerts by DM for your role and state
+• Clinics: post a job in one message, free
+
+Tap <b>👉 Join GP LocumJom</b> below.
+
+━━━━━━━━━━
+🩺 <b>Sertai GP LocumJom: kumpulan locum dan kerja percuma untuk klinik GP Malaysia</b>
+
+Untuk doktor (GP / MO), pembantu perubatan, pembantu klinik dan pemilik klinik.
+• Syif locum dan kerja tetap, setiap hari
+• Setiap iklan dalam format jelas: kawasan, tarikh, masa, kadar
+• Mohon dengan satu tekan; nombor telefon kekal peribadi sehingga klinik menerima
+• Amaran kerja melalui DM ikut peranan dan negeri
+• Klinik: iklan kerja dalam satu mesej, percuma
+
+Tekan <b>👉 Join GP LocumJom</b> di bawah.
+
+${SISTER_LINE}`;
+
+export const inviteWa = (group: string, bot: string) => `🩺 *Join GP LocumJom* – free locum & jobs group for Malaysian GP clinics
+For doctors (GP / MO), medical assistants, clinic assistants and clinic owners.
+• Locum shifts & permanent jobs, posted daily
+• Clear format: area, date, time, rate
+• Apply in one tap; phone stays private until the clinic accepts
+• Job alerts by DM for your role and state
+👉 Join: https://t.me/${group}
+🔔 Job alerts: https://t.me/${bot}?start=ob_invite
+
+🩺 *Sertai GP LocumJom* – kumpulan locum & kerja percuma untuk klinik GP Malaysia
+• Syif locum & kerja tetap setiap hari
+• Mohon satu tekan; telefon kekal peribadi
+• Amaran kerja melalui DM
+👉 Sertai: https://t.me/${group}
+
+🦷 Dental jobs? Dental LocumJom: https://t.me/${SISTER.group}`;
