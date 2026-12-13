@@ -165,10 +165,39 @@ Contact: Dr Lim 012-345 6789`));
   const [rating] = await sql`select o.rating_count from profiles o where tg_user_id = ${clinic.id}`;
   assertEquals(rating.rating_count, 1);
 
-  // 8. Spam in intake → rejected R2 + strike; 3 strikes → ban
+  // 8. D-57 spam in intake → ban + block + all messages removed at once; admins get a summary (why + the message) with Unban
   const spammer = user(4001, "Ali");
-  for (let i = 0; i < 3; i++) await handleUpdate(ctx, groupMsg(spammer, 10, `Earn RM5000 passive income with crypto! ${i}`));
-  assert(calls.some((c) => c.method === "banChatMember" && c.body.user_id === spammer.id), "spammer banned");
+  await handleUpdate(ctx, groupMsg(spammer, 10, "Earn RM5000 passive income with crypto! Call 012-345 6789"));
+  const sban = calls.find((c) => c.method === "banChatMember" && c.body.user_id === spammer.id);
+  assert(sban && sban.body.revoke_messages === true, "spammer banned at once, messages revoked");
+  assertEquals((await sql`select count(*)::int n from banned_tg_users where tg_user_id = ${spammer.id}`)[0].n, 1, "spammer blocked");
+  const fyi = lastTo(calls, ADMIN)!;
+  assert(btns(fyi).some((b) => b.callback_data === `adm:uub:${spammer.id}`), "admin FYI with Unban");
+  assert(fyi.body.text.includes("Why:") && fyi.body.text.includes("spam") && fyi.body.text.includes("passive income"), "admin sees why + the message");
+  assert(!fyi.body.text.includes("345 6789"), "message in the admin summary is redacted");
+
+  // 8b. D-57 strikes: 3 strikes → admin decides (no auto ban); Extend → one final chance, silent; next breach → automatic ban
+  const striker = user(4002, "Bob");
+  const badMsg = (i: number) => groupMsg(striker, 10, `Need doctor locum, patient name Ahmad case ${i}`);
+  for (let i = 0; i < 3; i++) await handleUpdate(ctx, badMsg(i));
+  assert(!calls.some((c) => c.method === "banChatMember" && c.body.user_id === striker.id), "3 strikes do not ban by themselves");
+  const rev = lastTo(calls, ADMIN)!;
+  assert(rev.body.text.includes("3 strikes"), "admin review DM");
+  assert(rev.body.text.includes("Strike history") && rev.body.text.includes("patient or IC details") && rev.body.text.includes("case 2"), "review lists strikes + the messages");
+  assert(btns(rev).some((b) => b.callback_data === `adm:sb:${striker.id}`) && btns(rev).some((b) => b.callback_data === `adm:sx:${striker.id}`), "Ban + Extend buttons");
+  const before = calls.length;
+  await handleUpdate(ctx, cb(user(ADMIN, "Ame"), `adm:sx:${striker.id}`, 77));
+  assert(calls.slice(before).every((c) => !(c.method === "sendMessage" && c.body.chat_id === striker.id)), "no message to the member on extension");
+  assertEquals((await sql`select final_chance from profiles where tg_user_id = ${striker.id}`)[0].final_chance, true);
+  await handleUpdate(ctx, badMsg(9));
+  const fban = calls.find((c) => c.method === "banChatMember" && c.body.user_id === striker.id);
+  assert(fban && fban.body.revoke_messages === true, "breach on the final chance bans automatically");
+  const fyi2 = lastTo(calls, ADMIN)!;
+  assert(fyi2.body.text.includes("final chance") && fyi2.body.text.includes("case 9") && fyi2.body.text.includes("Strike history"), "auto-ban summary: why, trigger message, history");
+  const striker2 = user(4003, "Cara");
+  for (let i = 0; i < 3; i++) await handleUpdate(ctx, groupMsg(striker2, 10, `Need doctor locum, patient name Siti case ${i}`));
+  await handleUpdate(ctx, cb(user(ADMIN, "Ame"), `adm:sb:${striker2.id}`, 78));
+  assert(calls.some((c) => c.method === "banChatMember" && c.body.user_id === striker2.id && c.body.revoke_messages === true), "admin Ban = ban + remove messages");
 
   // 9. Missing rate → draft + DM fix flow (poster started bot) → publish
   calls.length = 0;
@@ -302,6 +331,14 @@ APC valid until: 31/12/2027`));
   const role = btns(lastTo(calls, odd.id)).find((b) => b.callback_data?.endsWith(":doctor"))!;
   await handleUpdate(ctx, cb(odd as never, role.callback_data!));
   assert(calls.some((c) => c.method === "approveChatJoinRequest" && c.body.user_id === odd.id), "role pick approves (no captcha step)");
+  // D-57: role list has "New to CA", no "None of these"
+  const odd2 = { id: 5004, is_bot: false, first_name: "李" };
+  await handleUpdate(ctx, { update_id: upd++, chat_join_request: { chat: { id: GROUP }, from: odd2, user_chat_id: odd2.id, date: 0 } });
+  const opts = btns(lastTo(calls, odd2.id));
+  assert(opts.some((b) => b.callback_data?.endsWith(":new_ca") && b.text.includes("New to CA")), "New to CA offered");
+  assert(!opts.some((b) => b.callback_data?.endsWith(":other")), "no 'None of these'");
+  await handleUpdate(ctx, cb(odd2 as never, opts.find((b) => b.callback_data?.endsWith(":new_ca"))!.callback_data!));
+  assert(calls.some((c) => c.method === "approveChatJoinRequest" && c.body.user_id === odd2.id), "New to CA is approved");
 
   // 12. Web API: auth via initData → public search (no PII) → post via form → apply → alerts
   const call = async (method: string, path: string, body?: unknown, token?: string) => {

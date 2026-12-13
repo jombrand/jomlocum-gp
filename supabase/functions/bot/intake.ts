@@ -11,6 +11,8 @@ import {
 import { extract, extractDates, extractRate, extractTime, missingFields } from "../_shared/extract.ts";
 import { STATE_NAMES } from "../_shared/geo.ts";
 import { startClinic } from "./clinic.ts";
+import { autoBan, requestStrikeReview } from "./members.ts";
+import { prefilter } from "../_shared/moderate.ts";
 
 // deno-lint-ignore no-explicit-any
 type Msg = any;
@@ -30,14 +32,24 @@ export async function notifyPoster(ctx: Ctx, p: Profile, chatThread: number | un
   if (r.ok && r.result) await scheduleDelete(ctx, ctx.env.TG_GROUP_ID, r.result.message_id, ttl);
 }
 
-export async function strike(ctx: Ctx, p: Profile, reason: string) {
-  const [r] = await ctx.sql`update profiles set strikes = strikes + 1 where id = ${p.id} returning strikes`;
+/** D-57: strikes 1–2 just count. At 3 → one admin DM (Ban | Extend 1 final chance). On the final chance any breach = automatic ban, no warning.
+ *  snippet = the offending text, REDACTED (prefilter) before it reaches any admin DM. */
+export async function strike(ctx: Ctx, p: Profile, reason: string, snippet?: string): Promise<"banned" | "review" | "counted"> {
+  const [r] = await ctx.sql`update profiles set strikes = strikes + 1 where id = ${p.id} and banned_at is null returning strikes, final_chance`;
+  if (!r) return "banned";   // already banned
+  await audit(ctx, "system", "strike", "profile", p.id, { reason });
+  const trigger = { reason, snippet };
+  if (r.final_chance) { await autoBan(ctx, Number(p.tg_user_id), p.display_name ?? "Member", `breach after final chance (${reason})`, snippet); return "banned"; }
   if (r.strikes >= 3) {
-    await ctx.tg.call("banChatMember", { chat_id: ctx.env.TG_GROUP_ID, user_id: Number(p.tg_user_id) });
-    await ctx.sql`update profiles set banned_at = now() where id = ${p.id}`;
-    await ctx.sql`insert into banned_tg_users values (${p.tg_user_id}, ${reason}, now()) on conflict do nothing`;
-    await audit(ctx, "system", "ban", "profile", p.id, { reason });
+    const [first] = await ctx.sql`update profiles set strike_review_at = now() where id = ${p.id} and strike_review_at is null returning id`;
+    if (first) { await requestStrikeReview(ctx, p, r.strikes, trigger); return "review"; }
   }
+  return "counted";
+}
+
+/** D-57: spam / unsolicited message → ban + block + remove all their messages immediately. */
+export async function spamBan(ctx: Ctx, p: Profile, reason: string, snippet?: string) {
+  await autoBan(ctx, Number(p.tg_user_id), p.display_name ?? "Member", reason, snippet);
 }
 
 export async function handleIntake(ctx: Ctx, msg: Msg, opts: { viaDm?: boolean; kindHint?: "permanent" | "available" | "locum_vacancy"; roleHint?: "doctor" | "ca" | "ma" } = {}) {
@@ -53,7 +65,9 @@ export async function handleIntake(ctx: Ctx, msg: Msg, opts: { viaDm?: boolean; 
   if (!opts.viaDm) await ctx.tg.del(ctx.env.TG_GROUP_ID, msg.message_id);
 
   if (m.decision === "reject") {
-    if (m.code === "R2" || m.code === "R9" || m.code === "R4") await strike(ctx, p, m.code);
+    // D-57: spam (R2) = immediate ban; the model's R2 only counts at confidence >= 0.9, otherwise a normal strike
+    if (m.code === "R2" && Number(m.confidence ?? 0) >= 0.9) return await spamBan(ctx, p, "R2", m.pre.redacted);
+    if ((m.code === "R2" || m.code === "R9" || m.code === "R4") && (await strike(ctx, p, m.code, m.pre.redacted)) === "banned") return;
     await notifyPoster(ctx, p, thread, `${opts.viaDm ? "" : mention(from) + ", "}your post was not published.\n${R_REPLY[m.code ?? "R10"]}`);
     return;
   }
@@ -208,7 +222,9 @@ export async function guardGroupMessage(ctx: Ctx, msg: Msg) {
   const code = isSpamMessage(text);
   await ctx.tg.del(ctx.env.TG_GROUP_ID, msg.message_id);
   const p = await upsertTgProfile(ctx, msg.from);
-  if (code) await strike(ctx, p, code);
+  const red = prefilter(text).redacted;
+  if (code === "R2") return await spamBan(ctx, p, "R2 (unsolicited message in a bot-only topic)", red);
+  if (code && (await strike(ctx, p, code, red)) === "banned") return;
   if (p.tg_started_bot) {
     await ctx.tg.send(Number(p.tg_user_id), code ? R_REPLY[code] : "Please post locum jobs in ✍️ Post Locum Job Listings, hiring ads in 💼 Post Hiring Ads, your availability in 🙋 Available to Work, or send them to me here. Other topics are bot-only so members can browse easily.");
   } else if (!code) await nudgeInGroup(ctx, msg);

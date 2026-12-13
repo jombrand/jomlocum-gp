@@ -50,7 +50,7 @@ export async function onJoinCallback(ctx: Ctx, cq: Any, parts: string[]) {
     return;
   }
   if (kind === "r") {
-    if (val === "other") {
+    if (val === "other") {   // legacy button (removed 13 Dec, D-57): still honoured on DMs sent earlier
       await ctx.sql`update join_requests set status = 'declined', answer = 'other', decided_at = now() where id = ${jrId}`;
       await ctx.tg.call("declineChatJoinRequest", { chat_id: Number(jr.chat_id), user_id: cq.from.id });
       await ctx.tg.edit(chat, cq.message.message_id, `This group is only for the medical community. You can still browse jobs here: ${ctx.env.WEB_URL}`);

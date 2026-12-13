@@ -40,7 +40,7 @@ export async function onPromoMessage(ctx: Ctx, msg: Any, topic: Topic = "promos"
 
   await ctx.tg.del(ctx.env.TG_GROUP_ID, msg.message_id);
   if (hard) {
-    await strike(ctx, p, hard);
+    if ((await strike(ctx, p, hard, pre.redacted)) === "banned") return;
     if (p.tg_started_bot) await ctx.tg.send(Number(p.tg_user_id), `Your ${L.what} was not posted.\n${R_REPLY[hard]}`);
     return;
   }

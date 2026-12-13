@@ -24,6 +24,7 @@ run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0017_locum_da
 run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0018_housekeeping_backup.sql" >/dev/null
 run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0019_fill_survey_weekly.sql" >/dev/null
 run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0020_no_verification.sql" >/dev/null
+run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0021_strike_review.sql" >/dev/null
 run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/seed/seed.sql" >/dev/null
 run_psql -q -d postgres -c "alter user $PGU password '${PGPASSWORD:-postgres}'" >/dev/null
 TEST_DB=jl_test PSQL=run_psql bash -c "$(declare -f run_psql); PGU=$PGU; $(sed -n '/^DB=/,$p' scripts/test_sql.sh)"

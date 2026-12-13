@@ -56,19 +56,70 @@ export async function memberCommand(ctx: Ctx, adminId: number, cmd: string, arg:
   }
 }
 
-export async function ban(ctx: Ctx, adminId: number, tg: number, reason: string): Promise<string> {
-  const r = await ctx.tg.call("banChatMember", { chat_id: ctx.env.TG_GROUP_ID, user_id: tg, revoke_messages: false });
+/** Ban = remove from the group + block rejoin (banned_tg_users) + block the bot (profiles.banned_at). revoke = also delete all their messages in the group. */
+export async function banUser(ctx: Ctx, actor: string, tg: number, reason: string, revoke = false) {
+  const r = await ctx.tg.call("banChatMember", { chat_id: ctx.env.TG_GROUP_ID, user_id: tg, revoke_messages: revoke });
   await ctx.sql`insert into banned_tg_users values (${tg}, ${reason}, now()) on conflict (tg_user_id) do update set reason = excluded.reason`;
-  await ctx.sql`update profiles set banned_at = now() where tg_user_id = ${tg}`;
+  await ctx.sql`update profiles set banned_at = now(), strike_review_at = null where tg_user_id = ${tg}`;
   await ctx.sql`update join_requests set status = 'declined', decided_at = now() where tg_user_id = ${tg} and status in ('pending', 'challenged')`;
-  await audit(ctx, `admin:${adminId}`, "ban", "tg_user", String(tg), { reason });
-  return r.ok ? `⛔ Banned <code>${tg}</code> (${esc(reason)}). Undo: /unban ${tg}` : `Saved the ban, but Telegram said: ${esc(r.description ?? "")}`;
+  await audit(ctx, actor, "ban", "tg_user", String(tg), { reason, revoke });
+  return r;
+}
+
+export async function ban(ctx: Ctx, adminId: number, tg: number, reason: string, revoke = false): Promise<string> {
+  const r = await banUser(ctx, `admin:${adminId}`, tg, reason, revoke);
+  return r.ok ? `⛔ Banned <code>${tg}</code> (${esc(reason)})${revoke ? ", all messages removed" : ""}. Undo: /unban ${tg}` : `Saved the ban, but Telegram said: ${esc(r.description ?? "")}`;
+}
+
+const CODE_LABEL: Record<string, string> = { R2: "spam / promotion", R4: "patient or IC details", R9: "abusive language" };
+const label = (r: string) => r.replace(/\bR(2|4|9)\b/g, (c) => `${c} ${CODE_LABEL[c]}`);
+const day = (d: Date | string) => new Date(d).toISOString().slice(0, 10);
+
+/** D-57 (owner 13 Dec): the facts admins see on every auto-ban and strike review: why, strike history, the messages that caused it (redacted). */
+export async function banSummary(ctx: Ctx, tg: number, trigger?: { reason: string; snippet?: string }): Promise<string[]> {
+  const [p] = await ctx.sql`select id, strikes from profiles where tg_user_id = ${tg}`;
+  const strikes = p ? await ctx.sql`select data, created_at from audit_log where entity = 'profile' and entity_id = ${p.id} and action = 'strike' order by created_at desc limit 5` : [];
+  const posts = await ctx.sql`select redacted_text, rejection_code, created_at from moderation_log
+      where tg_user_id = ${tg} and decision = 'reject' and redacted_text is not null order by created_at desc limit 3`;
+  const out: string[] = [];
+  if (trigger) {
+    out.push(`<b>Why:</b> ${esc(label(trigger.reason))}`);
+    if (trigger.snippet) out.push(`<b>Message that triggered it:</b>\n<i>“${esc(trigger.snippet.slice(0, 300))}”</i>`);
+  }
+  if (strikes.length) {
+    out.push(`<b>Strike history</b> (${p?.strikes ?? strikes.length}):`);
+    for (const s of [...strikes].reverse()) out.push(`• ${day(s.created_at)} · ${esc(label(String((s.data as { reason?: string } | null)?.reason ?? "?")))}`);
+  }
+  const prior = posts.filter((m) => !trigger?.snippet || String(m.redacted_text) !== trigger.snippet);
+  if (prior.length) {
+    out.push(`<b>Earlier rejected posts</b> (redacted):`);
+    for (const m of prior) out.push(`• ${day(m.created_at)} · ${m.rejection_code ?? "?"} · <i>“${esc(String(m.redacted_text).slice(0, 160))}”</i>`);
+  }
+  return out;
+}
+
+/** D-57: spam / unsolicited message or a breach on the final chance → ban + block + remove all messages at once; admins get the summary with Unban. */
+export async function autoBan(ctx: Ctx, tg: number, name: string, reason: string, snippet?: string) {
+  const facts = await banSummary(ctx, tg, { reason, snippet });   // read before banning (strike state is kept anyway)
+  await banUser(ctx, "system", tg, reason, true);
+  const text = [`🚫 <b>Auto-banned</b> · ${esc(name)} · <code>${tg}</code>`, "Banned, blocked from rejoining and the bot, all their group messages removed.", "", ...facts].join("\n");
+  for (const a of ctx.env.TG_ADMIN_IDS) await ctx.tg.send(a, text, { reply_markup: kb([[{ text: "✅ Unban", data: `adm:uub:${tg}` }]]) });
+}
+
+/** D-57: a member reached 3 strikes → one admin DM (once) with the facts and the decision: Ban or Extend 1 final chance. */
+export async function requestStrikeReview(ctx: Ctx, p: { tg_user_id: number | string | null; display_name?: string | null; tg_username?: string | null }, strikes: number, trigger?: { reason: string; snippet?: string }) {
+  const tg = Number(p.tg_user_id);
+  const lines = [`⚠️ <b>3 strikes: your decision</b>`, `${esc(p.display_name ?? "Member")}${p.tg_username ? ` @${esc(p.tg_username)}` : ""} · <code>${tg}</code> · strikes: ${strikes}`, "",
+    ...(await banSummary(ctx, tg, trigger)), "",
+    "<b>Ban</b>: ban, block, remove all their messages now.\n<b>Extend</b>: one final chance, no message to the member. Any further breach = automatic ban."];
+  for (const a of ctx.env.TG_ADMIN_IDS)
+    await ctx.tg.send(a, lines.join("\n"), { reply_markup: kb([[{ text: "⛔ Ban", data: `adm:sb:${tg}` }, { text: "➕ Extend 1 more strike", data: `adm:sx:${tg}` }]]) });
 }
 
 export async function unban(ctx: Ctx, adminId: number, tg: number): Promise<string> {
   await ctx.tg.call("unbanChatMember", { chat_id: ctx.env.TG_GROUP_ID, user_id: tg, only_if_banned: true });
   await ctx.sql`delete from banned_tg_users where tg_user_id = ${tg}`;
-  await ctx.sql`update profiles set banned_at = null, strikes = 0 where tg_user_id = ${tg}`;
+  await ctx.sql`update profiles set banned_at = null, strikes = 0, final_chance = false, strike_review_at = null where tg_user_id = ${tg}`;
   await audit(ctx, `admin:${adminId}`, "unban", "tg_user", String(tg));
   return `✅ Unbanned <code>${tg}</code>. They can request to join again.`;
 }
@@ -95,6 +146,15 @@ export async function memberCallback(ctx: Ctx, adminId: number, action: string, 
   if (action === "ub") return await ban(ctx, adminId, Number(id), "admin");
   if (action === "uub") return await unban(ctx, adminId, Number(id));
   if (action === "um") return await mute(ctx, adminId, Number(id), 24);
+  if (action === "sb" || action === "sx") {   // D-57 strike review decision
+    const tg = Number(id);
+    const [p] = await ctx.sql`select id, strike_review_at, banned_at from profiles where tg_user_id = ${tg}`;
+    if (!p || p.banned_at || !p.strike_review_at) return "Already decided.";
+    if (action === "sb") return await ban(ctx, adminId, tg, "3 strikes (admin decision)", true);
+    await ctx.sql`update profiles set final_chance = true, strike_review_at = null where id = ${p.id}`;
+    await audit(ctx, `admin:${adminId}`, "strike_extend", "tg_user", String(tg));
+    return `➕ Extended: <code>${tg}</code> has 1 final chance. The next breach bans automatically. (Undo: /ban ${tg})`;
+  }
   if (!["jok", "jno", "jban"].includes(action)) return null;
   const [j] = await ctx.sql`select * from join_requests where id = ${id}`;
   if (!j || !["pending", "challenged"].includes(j.status)) return "Already decided.";

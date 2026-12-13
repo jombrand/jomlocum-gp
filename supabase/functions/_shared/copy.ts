@@ -85,11 +85,11 @@ Courses, CPD and events → <b>📅 Medical Events</b> (admin approves before it
 
 <b>Rules</b>
 1. GP / medical clinics only. No pharmacy-retail or beauty posts. Dental jobs → <b>Dental LocumJom</b> (@malaysiadental).
-2. No spam, links or promotions outside 🛍 Suppliers. No investment or crypto posts.
+2. No spam, links or promotions outside 🛍 Suppliers. No investment or crypto posts. Spam = instant ban.
 3. No patient details or IC numbers.
 4. No requirements based on race or religion. Language, gender and marital preferences are fine.
 5. Rate or salary must include a number. The amount is your choice.
-6. Be respectful. Repeated breaks = removal.
+6. Be respectful. Repeated breaks = removal (admins review after 3 strikes).
 
 <b>Check before you engage</b>
 LocumJom is a notice board. We do not verify listings, profiles or registration numbers (MMC, APC, SSM, KKM). Job posters: check the applicant's MMC / APC yourself before engaging. Applicants: check the job and the clinic. LocumJom is not liable for wrong or false information posted by members.
