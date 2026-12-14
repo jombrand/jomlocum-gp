@@ -1,0 +1,62 @@
+/* GP LocumJom IG stories · shared look. Palette from brand/avatar.svg (navy radial, white, coral check). */
+:root {
+  --navy-1: #1f6fae; --navy-2: #14508a; --navy-3: #0a2f57;
+  --coral: #ff6b57; --ink: #ffffff; --muted: #c9dcef;
+  --tg-bg: #e4ebf1; --tg-ink: #17212b; --tg-sub: #707f8c; --tg-blue: #2f7fc1; --tg-btn: rgba(32, 58, 88, 0.62);
+  --font-display: "Poppins", sans-serif; --font-body: "Inter", sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: var(--navy-3); }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: var(--font-body); color: var(--ink);
+  background: radial-gradient(120% 80% at 30% 18%, var(--navy-1) 0%, var(--navy-2) 45%, var(--navy-3) 100%); }
+
+/* brand row */
+.brand { position: absolute; left: 120px; top: 250px; display: flex; align-items: center; gap: 18px; }
+.brand img { width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.brand b { font-family: var(--font-display); font-weight: 700; font-size: 36px; letter-spacing: -0.01em; }
+.brand small { display: block; font-size: 26px; color: var(--muted); font-weight: 400; }
+
+/* headline stack (one absolutely placed line-set per beat) */
+.hl { position: absolute; left: 120px; right: 120px; top: 360px; }
+.hl .set { position: absolute; left: 0; top: 0; width: 100%; }
+.hl h1 { font-family: var(--font-display); font-weight: 700; font-size: 84px; line-height: 1.04; letter-spacing: -0.025em; }
+.hl h1 em { font-style: normal; color: #ffa594; }
+.hl p { margin-top: 18px; font-size: 34px; line-height: 1.3; color: var(--muted); }
+
+/* phone */
+.phone { position: absolute; left: 170px; top: 720px; width: 740px; height: 1360px; border-radius: 70px; background: #0c1620;
+  padding: 18px; box-shadow: 0 40px 90px rgba(0,0,0,.55), inset 0 0 0 3px #26384a; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 54px; overflow: hidden; background: var(--tg-bg); color: var(--tg-ink); }
+.pane { position: absolute; inset: 0; background: var(--tg-bg); }
+.bar { height: 150px; padding: 62px 30px 0; background: #fff; display: flex; align-items: center; gap: 18px; border-bottom: 1px solid #d5dde5; }
+.bar .ava { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; flex: none; }
+.bar .ava img { width: 100%; height: 100%; }
+.bar .ttl { font-weight: 700; font-size: 30px; line-height: 1.15; }
+.bar .sub { font-size: 24px; color: var(--tg-sub); }
+.bar .back { font-size: 40px; color: var(--tg-blue); margin-right: 4px; }
+
+/* forum topic rows */
+.topics { background: #fff; }
+.row { display: flex; align-items: center; gap: 22px; padding: 22px 30px; border-bottom: 1px solid #e8edf2; }
+.row .ic { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; font-size: 38px; background: #eef3f8; flex: none; }
+.row .t { font-weight: 700; font-size: 29px; }
+.row .s { font-size: 24px; color: var(--tg-sub); margin-top: 4px; }
+.row.hot { background: #e3effa; }
+
+/* chat */
+.chat { position: absolute; left: 0; right: 0; top: 150px; bottom: 0; padding: 28px 24px; }
+.bubble { position: relative; max-width: 640px; background: #fff; border-radius: 28px 28px 28px 8px; padding: 22px 26px; font-size: 27px; line-height: 1.42;
+  box-shadow: 0 2px 4px rgba(0,0,0,.08); white-space: pre-wrap; }
+.bubble .from { color: var(--tg-blue); font-weight: 700; font-size: 25px; margin-bottom: 6px; }
+.bubble code { font-family: "JetBrains Mono", monospace; font-size: 24px; background: #eef2f6; padding: 1px 8px; border-radius: 6px; }
+.bubble .tags { color: #2a72ad; font-size: 23px; }
+.mine { margin-left: auto; background: #e1f7d4; border-radius: 28px 28px 8px 28px; }
+.kb { display: flex; gap: 10px; margin-top: 10px; max-width: 640px; }
+.kb span { flex: 1; text-align: center; padding: 18px 10px; border-radius: 18px; background: var(--tg-btn); color: #fff; font-weight: 700; font-size: 27px; }
+
+/* cursor + toast */
+.cursor { position: absolute; width: 74px; height: 74px; border-radius: 50%; background: rgba(255,255,255,.88); border: 6px solid var(--coral);
+  box-shadow: 0 8px 22px rgba(0,0,0,.35); z-index: 20; }
+.toast { position: absolute; left: 40px; right: 40px; bottom: 300px; background: #17212b; color: #fff; border-radius: 26px; padding: 26px 30px;
+  font-size: 28px; font-weight: 600; box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+.pill { display: inline-block; padding: 12px 26px; border-radius: 999px; background: var(--coral); color: #fff; font-weight: 700; font-size: 30px; }

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<!-- GP LocumJom · static IG story poster (1080×1920). Real bot card text (card.ts) + real web screens (demo data). Render: node render.mjs -->
+<script src="assets/gsap.min.js"></script>
+<link rel="stylesheet" href="assets/style.css" />
+<style>
+  .hl { top: 360px; }
+  .hl h1 { font-size: 92px; }
+  .chips { position: absolute; left: 120px; right: 60px; top: 630px; display: flex; flex-wrap: nowrap; gap: 12px; }
+  .chips span { padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,.13); font-size: 25px; font-weight: 600; }
+  .stage { position: absolute; left: 0; right: 0; top: 790px; height: 760px; }
+  .phone.p1, .phone.p2 { top: 0; width: 470px; height: 900px; border-radius: 54px; padding: 13px; }
+  .phone.p1 .screen, .phone.p2 .screen { border-radius: 42px; }
+  .p1 { left: 90px; transform: rotate(-6deg); z-index: 2; }
+  .p2 { left: 520px; top: 50px !important; transform: rotate(5deg); z-index: 1; }
+  .p1 .bar { height: 112px; padding: 40px 20px 0; gap: 12px; }
+  .p1 .bar .ava { width: 48px; height: 48px; }
+  .p1 .bar .ttl { font-size: 23px; } .p1 .bar .sub { font-size: 19px; }
+  .p1 .bar .back { font-size: 30px; }
+  .p1 .chat { top: 112px; padding: 18px 14px; }
+  .p1 .bubble { font-size: 18px; padding: 16px 16px; border-radius: 22px 22px 22px 6px; }
+  .p1 .bubble .from { font-size: 19px; }
+  .p1 .bubble code { font-size: 16px; }
+  .p1 .bubble .tags { font-size: 16px; }
+  .p1 .kb span { font-size: 21px; padding: 13px 6px; border-radius: 14px; }
+  .p1 .kb span.on { background: #d9412c; }
+  .p1 .toast { left: 22px; right: 22px; bottom: 130px; font-size: 21px; padding: 18px 20px; border-radius: 20px; }
+  .web { position: absolute; inset: 0; background: #f3f5f7; }
+  .web img { width: 100%; display: block; }
+  .tag { position: absolute; z-index: 3; background: #fff; color: #14508a; font-weight: 700; font-size: 25px; padding: 10px 18px; border-radius: 14px;
+    box-shadow: 0 10px 24px rgba(0,0,0,.3); }
+  .cta { position: absolute; left: 90px; right: 90px; top: 1510px; height: 230px; background: #fff; border-radius: 36px; color: var(--tg-ink);
+    display: flex; align-items: center; gap: 30px; padding: 0 30px; box-shadow: 0 -20px 60px rgba(0,0,0,.35); z-index: 4; }
+  .cta img { width: 178px; height: 178px; flex: none; }
+  .cta b { font-family: var(--font-display); font-size: 44px; color: #0a2f57; display: block; line-height: 1.1; }
+  .cta .u { font-size: 32px; font-weight: 700; color: #d9412c; margin-top: 6px; }
+  .cta .s { font-size: 24px; color: #4a5a68; margin-top: 8px; }
+  .sis { position: absolute; left: 120px; right: 120px; top: 1770px; text-align: center; font-size: 26px; color: var(--muted); }
+  .sis b { color: #fff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="1" data-width="1080" data-height="1920">
+  <div class="brand"><img src="assets/avatar.png" alt="" /><div><b>GP LocumJom</b><small>@malaysiaGP · Telegram</small></div></div>
+  <div class="hl"><h1>GP locum jobs.<br /><em>One group. Free.</em></h1></div>
+  <div class="chips"><span>🩺 Doctors</span><span>💉 MAs</span><span>🧑‍⚕️ Clinic assistants</span><span>🏥 Clinics</span></div>
+
+  <div class="stage">
+    <div class="phone p1">
+      <div class="screen">
+        <div class="pane">
+          <div class="bar"><span class="back">‹</span><div class="ava"><img src="assets/avatar.png" alt="" /></div><div><div class="ttl">🩺 Find Doctor Locum Jobs</div><div class="sub">GP LocumJom</div></div></div>
+          <div class="chat">
+            <div class="bubble"><div class="from">GP LocumJom</div><b>🩺 DOCTOR LOCUM</b> · <code>V0123</code>
+<b>🟢 OPEN</b>
+
+🏥 Klinik Senyum
+📍 Puchong, Petaling, Selangor
+📅 Sat 19 Dec 2026 · 9:00 AM–6:00 PM
+     Sun 20 Dec 2026 · Full day
+💰 RM40/hr or 40% (whichever is higher)
+👤 Contact: Dr Lim
+
+<span class="tags">#locum #doctor #selangor #petaling</span></div>
+            <div class="kb"><span class="on">✋ Apply</span><span>🔎 More jobs</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone p2">
+      <div class="screen"><div class="web"><img src="assets/jobs.png" alt="" style="margin-top:-300px" /></div></div>
+    </div>
+    <div class="tag" style="left:70px; top:-20px; transform:rotate(-6deg)">One clear card</div>
+    <div class="tag" style="left:330px; top:600px; transform:rotate(-4deg)">✋ Apply in one tap</div>
+    <div class="tag" style="left:730px; top:20px; transform:rotate(5deg)">🔎 Search &amp; filter</div>
+  </div>
+
+  <div class="cta">
+    <img src="assets/qr.svg" alt="QR t.me/malaysiaGP" />
+    <div><b>Join GP LocumJom</b><div class="u">t.me/malaysiaGP</div><div class="s">Sertai sekarang, percuma.<br />Phone stays private until the clinic accepts.</div></div>
+  </div>
+  <div class="sis">🦷 Dental jobs? <b>Dental LocumJom</b> · @malaysiadental</div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = gsap.timeline({ paused: true });
+</script>
+</body>
+</html>
