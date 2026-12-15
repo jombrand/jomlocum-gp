@@ -196,6 +196,15 @@ begin
     values ('permanent','ca',cl2,'Klinik B',sel,250000,'month','web') returning * into v;
   perform fn_publish_listing(v.id);
 
+  -- T22 D-58 restriction blocks applying; one report per reporter, subject and job; reports get a RF ref
+  update profiles set restricted_until = now() + interval '7 days' where id = ca;
+  perform pg_temp.expect_error(format($q$insert into applications(listing_id, applicant_id) values (%L, %L)$q$, v.id, ca), 'restricted until');
+  update profiles set restricted_until = null where id = ca;
+  insert into risk_flags(subject_profile_id, reporter_id, category, evidence, listing_id) values (ca, cl2, 'no_show', 'did not show', v.id);
+  perform pg_temp.expect_error(format($q$insert into risk_flags(subject_profile_id, reporter_id, category, evidence, listing_id) values (%L, %L, 'no_show', 'again', %L)$q$, ca, cl2, v.id), 'risk_flags_one_per_job');
+  assert (select ref from risk_flags limit 1) like 'RF%', 'report ref';
+  assert not (fn_export_profile(ca)->'profile' ? 'restricted_until'), 'moderation state not exported';
+
   raise notice 'ALL SQL RULE TESTS PASSED (19)';
 end $$;
 

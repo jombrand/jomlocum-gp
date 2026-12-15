@@ -340,6 +340,53 @@ APC valid until: 31/12/2027`));
   await handleUpdate(ctx, cb(odd2 as never, opts.find((b) => b.callback_data?.endsWith(":new_ca"))!.callback_data!));
   assert(calls.some((c) => c.method === "approveChatJoinRequest" && c.body.user_id === odd2.id), "New to CA is approved");
 
+  // 11b. D-58 two-way reports: applicant reports the clinic → admin DM → ask reply (24 h) → reply → restrict → lift → announce (notice posted)
+  const adm = user(ADMIN, "Ame");
+  const [appRow] = await sql`select a.id from applications a join profiles p on p.id = a.applicant_id where p.tg_user_id = ${dr.id} order by a.created_at desc limit 1`;
+  calls.length = 0;
+  await handleUpdate(ctx, dm(dr, "/report"));
+  const pick = btns(lastTo(calls, dr.id)).find((b) => b.callback_data === `rp:s:${appRow.id}`);
+  assert(pick, "report: pick the job");
+  await handleUpdate(ctx, cb(dr, pick!.callback_data!));
+  await handleUpdate(ctx, cb(dr, `rp:r:${appRow.id}:lp`));
+  await handleUpdate(ctx, dm(dr, "Clinic has not paid me for the 3 days worked in November."));
+  const rfq = btns(lastTo(calls, ADMIN)).find((b) => b.callback_data?.startsWith("adm:rfq:"))!;
+  assert(rfq, "admin gets report with 'ask reply'");
+  const rfId = rfq.callback_data!.split(":")[2];
+  assert(!JSON.stringify(lastTo(calls, ADMIN)!.body).includes("0123"), "no phone in admin DM");
+  calls.length = 0;
+  await handleUpdate(ctx, cb(adm, rfq.callback_data!, 91));
+  assert(btns(lastTo(calls, clinic.id)).some((b) => b.callback_data === `rp:ans:${rfId}`), "subject offered right of reply");
+  await handleUpdate(ctx, cb(clinic, `rp:ans:${rfId}`));
+  await handleUpdate(ctx, dm(clinic, "Payment was sent on 5 Dec, receipt available."));
+  assertEquals((await sql`select reply_text is not null r from risk_flags where id = ${rfId}`)[0].r, true);
+  // one report per reporter + job
+  const dup = await (async () => { try { await sql`insert into risk_flags(subject_profile_id, reporter_id, category, evidence, listing_id) select subject_profile_id, reporter_id, 'other', 'dup', listing_id from risk_flags where id = ${rfId}`; return false; } catch { return true; } })();
+  assert(dup, "one report per job");
+  // restrict 7 days → clinic cannot post; lift → can
+  await handleUpdate(ctx, cb(adm, `adm:rfr7:${rfId}`, 91));
+  assertEquals((await sql`select restricted_until > now() r from profiles where tg_user_id = ${clinic.id}`)[0].r, true);
+  await handleUpdate(ctx, cb(adm, `adm:rfl:${rfId}`, 91));
+  assertEquals((await sql`select restricted_until is null r from profiles where tg_user_id = ${clinic.id}`)[0].r, true, "restriction lifted");
+  // announce: preview → post now (option B) → silent notice in the feedback topic
+  await handleUpdate(ctx, cb(adm, `adm:rfr7:${rfId}`, 91));
+  calls.length = 0;
+  await handleUpdate(ctx, cb(adm, `adm:rfa:${rfId}`, 91));
+  const now = btns(calls.find((c) => c.method === "editMessageText")).find((b) => b.callback_data === `adm:rfn:${rfId}`);
+  assert(now, "'Post now' offered at admin's decision");
+  calls.length = 0;
+  await handleUpdate(ctx, cb(adm, `adm:rfn:${rfId}`, 91));
+  const noticeMsg = calls.find((c) => c.method === "sendMessage" && c.body.chat_id === GROUP);
+  assert(noticeMsg?.body.text.includes("Community notice"), "notice posted to group");
+  assert(!/\d{9,}/.test(noticeMsg!.body.text), "notice has no phone numbers");
+  await handleUpdate(ctx, cb(adm, `adm:rfl:${rfId}`, 91));   // lift so later tests are unaffected
+
+  // 11c. Feedback pin button (?start=rep) opens the same report flow
+  calls.length = 0;
+  await handleUpdate(ctx, dm(dr, "/start rep"));
+  assert(lastTo(calls, dr.id)?.body.text.includes("Report a problem") || lastTo(calls, dr.id)?.body.text.includes("No recent jobs"), "start=rep opens reports");
+
+
   // 12. Web API: auth via initData → public search (no PII) → post via form → apply → alerts
   const call = async (method: string, path: string, body?: unknown, token?: string) => {
     const r = await handleApi(ctx, new Request(`https://x.supabase.co/functions/v1/api${path}`, {

@@ -15,6 +15,7 @@ import { onJoinRequest, onJoinCallback } from "./join.ts";
 import { onPromoMessage, decidePromo } from "./promo.ts";
 import { startClinic, onClinicText, type ClinicStep } from "./clinic.ts";
 import { startFeedback, onFeedbackMessage, onFeedbackAdmin, onAdminReply } from "./feedback.ts";
+import { reportStart, onReportCallback, onReportStep, onReportAdmin } from "./reports.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -105,6 +106,7 @@ async function onPrivate(ctx: Ctx, msg: Any) {
   {
     const st0 = await getStep(ctx, tgId);
     if (st0?.step === "feedback" && !(text.startsWith("/") && text !== "/feedback")) return await onFeedbackMessage(ctx, p, msg);
+    if ((st0?.step === "report" || st0?.step === "rf_reply") && !text.startsWith("/")) { await onReportStep(ctx, p, msg, st0); return; }   // D-58
     if (st0?.step === "fb_reply" && text && !text.startsWith("/") && ctx.env.TG_ADMIN_IDS.includes(tgId)) return await onAdminReply(ctx, tgId, st0.data.id, text);
     if (st0?.step === "fill_why" && text && !text.startsWith("/")) {   // D-52 optional "what would have helped?" (valid 24 h)
       const [fresh] = await ctx.sql`delete from bot_state where tg_user_id = ${tgId} and updated_at > now() - interval '24 hours' returning 1`;
@@ -132,6 +134,7 @@ async function onPrivate(ctx: Ctx, msg: Any) {
       case "/privacy": return await privacyView(ctx, p);
       case "/cv": return await cvView(ctx, p);
       case "/feedback": case "/support": return await startFeedback(ctx, p);
+      case "/report": await reportStart(ctx, p); return;   // D-58
       case "/event": return void await ctx.tg.send(tgId, "Submit a medical event (CPD, course, talk, exhibition). Our admin approves it before it appears in 📅 Medical Events.",
         { reply_markup: kb([[{ text: "📅 Submit an event", web_app: `${ctx.env.WEB_URL}/#/events/new` }]]) });
       case "/cancel": await clearStep(ctx, tgId); return void await ctx.tg.send(tgId, "Cancelled.", { reply_markup: MENU(ctx.env) });
@@ -251,6 +254,7 @@ async function requireOnboarded(ctx: Ctx, p: Profile): Promise<boolean> {
 async function onStart(ctx: Ctx, p: Profile, payload: string) {
   const tgId = Number(p.tg_user_id);
   if (payload === "fb") return await startFeedback(ctx, p);   // feedback never waits for sign-up (stuck people must be able to report it)
+  if (payload === "rep") return await reportStart(ctx, p);   // D-58: from the Feedback & Support pin
   if (payload === "pr") {   // D-45/46: job post held in the group → confirm role / add clinic details, then it goes live
     const st = await getStep(ctx, tgId);
     const held = st?.step === "post_role" ? st.data : undefined;
@@ -522,7 +526,7 @@ async function manageListing(ctx: Ctx, p: Profile, ref: string) {
   for (const a of apps.filter((a) => ["applied", "shortlisted"].includes(a.status))) {
     await ctx.tg.send(tgId, applicantSummary(a as never), {
       reply_markup: kb([[{ text: "✅ Accept", data: `acc:${a.id}` }, { text: "❌ Decline", data: `dec:${a.id}` }],
-        ...(a.cv_file_id ? [[{ text: "📄 View CV", data: `cv:${a.id}` }]] : [])]),
+        ...(a.cv_file_id ? [[{ text: "📄 View CV", data: `cv:${a.id}` }]] : []), [{ text: "🚩 Report", data: `rp:s:${a.id}` }]]),
     });
   }
 }
@@ -620,6 +624,7 @@ async function onAdminCallback(ctx: Ctx, cq: Any, parts: string[]) {
   const m = await memberCallback(ctx, tgId, action, id);
   if (m !== null) return void await ctx.tg.edit(chat, mid, m);
   if (await onFeedbackAdmin(ctx, tgId, action, id)) return void await ctx.tg.answer(cq.id);
+  if (await onReportAdmin(ctx, tgId, cq, action, id)) return;
   if (action === "ok") {
     const [l] = await ctx.sql`select id from listings where ref = ${id} and status = 'pending_review'`;
     if (l) { await publishListing(ctx, l.id); await audit(ctx, `admin:${tgId}`, "approve", "listing", id); }
@@ -659,6 +664,7 @@ async function onCallback(ctx: Ctx, cq: Any) {
   switch (parts[0]) {
     case "c": return await onConsent(ctx, p, cq, parts[1], parts[2] === "y");
     case "pr": return await onPostRole(ctx, p, cq, parts[1]);
+    case "rp": return await onReportCallback(ctx, p, cq, parts);   // D-58 reports
     case "fb":
       if (parts[1] === "new") return await startFeedback(ctx, p);
       await clearStep(ctx, Number(p.tg_user_id)); return void await ctx.tg.edit(Number(p.tg_user_id), cq.message.message_id, "Feedback cancelled.");

@@ -118,7 +118,7 @@ export async function cardRow(ctx: Ctx, ref: string): Promise<(CardListing & { t
   return { ...r, status: r.status } as never;
 }
 
-async function topic(ctx: Ctx, key: string): Promise<{ chat_id: number; thread_id: number } | undefined> {
+export async function topic(ctx: Ctx, key: string): Promise<{ chat_id: number; thread_id: number } | undefined> {
   const [t] = await ctx.sql`select chat_id, thread_id from tg_topics where key = ${key}`;
   return t ? { chat_id: Number(t.chat_id), thread_id: Number(t.thread_id) } : undefined;
 }

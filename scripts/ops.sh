@@ -7,7 +7,7 @@ post(){ q "select net.http_post(url := (select decrypted_secret from vault.decry
 deploy(){ ( cd supabase/functions || exit 1
   for fn in "$@"; do
     args=(-F "metadata={\"entrypoint_path\":\"$fn/index.ts\",\"name\":\"$fn\",\"verify_jwt\":false};type=application/json")
-    extra=""; [ $fn = cron ] && extra="bot/*.ts"
+    extra=""; [ $fn = cron -o $fn = api ] && extra="bot/*.ts"
     for f in $fn/*.ts _shared/*.ts $extra; do args+=(-F "file=@$f;filename=$f"); done
     curl -s -X POST "https://api.supabase.com/v1/projects/$SB_REF/functions/deploy?slug=$fn" "${args[@]}" | python3 -I -c "import sys,json;d=json.load(sys.stdin);print(d.get('slug'),d.get('version'),d.get('status'),d.get('message',''))"
   done ) }

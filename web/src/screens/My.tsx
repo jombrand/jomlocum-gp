@@ -33,6 +33,37 @@ function Stars({ onRate }: { onRate: (n: number, c: string) => Promise<void> }) 
   );
 }
 
+const REASONS = {
+  poster: [["no_show", "🚫 No-show"], ["misrepresentation", "📝 False information (APC / experience)"], ["harassment", "😡 Rude or abusive"], ["other", "❓ Other"]],
+  applicant: [["late_payment", "💸 Did not pay / paid late"], ["misrepresentation", "📢 False advertising (rate, hours, place)"], ["harassment", "😡 Rude or abusive"], ["other", "❓ Other"]],
+};
+
+/** D-58: private report to the admins. Admins review; the other person may be asked for their side. */
+function Report({ appId, as, done }: { appId: string; as: "poster" | "applicant"; done: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [cat, setCat] = useState("");
+  const [text, setText] = useState("");
+  const [msg, setMsg] = useState("");
+  const [err, setErr] = useState("");
+  const send = async () => {
+    setErr("");
+    try { const r = await api<{ ref: string }>(`/applications/${appId}/report`, { method: "POST", body: { category: cat, text } }); setMsg(`Report ${r.ref} sent privately to the admins.`); setOpen(false); done(); }
+    catch (e) { setErr((e as Error).message); }
+  };
+  if (msg) return <Notice kind="ok">{msg}</Notice>;
+  if (!open) return <button className="btn ghost small" onClick={() => setOpen(true)}>🚩 Report a problem</button>;
+  return (
+    <div className="review">
+      <p className="muted small">Goes privately to the admins. Facts only, no patient details. Confirmed breaches may be published as a community notice.</p>
+      <div className="row chips">{REASONS[as].map(([c, l]) => <Chip key={c} on={cat === c} onClick={() => setCat(c)}>{l}</Chip>)}</div>
+      {cat && <><textarea placeholder="What happened? Dates, what was agreed, what went wrong." value={text} maxLength={1500} rows={4} onChange={(e) => setText(e.target.value)} />
+        <button className="btn small" disabled={text.trim().length < 10} onClick={send}>Send report</button></>}
+      <button className="btn ghost small" onClick={() => setOpen(false)}>Cancel</button>
+      {err && <Notice kind="error">{err}</Notice>}
+    </div>
+  );
+}
+
 function Posted() {
   const [rows, setRows] = useState<any[] | null>(null);
   const [err, setErr] = useState("");
@@ -77,6 +108,7 @@ function Posted() {
               </div>}
               {["accepted", "completed"].includes(a.status) && !a.reviewed &&
                 <Stars onRate={(n, c) => act(() => api("/reviews", { method: "POST", body: { application_id: a.id, stars: n, comment: c } }))} />}
+              {a.reported ? <p className="muted small">🚩 You reported this applicant. The admins have it.</p> : <Report appId={a.id} as="poster" done={load} />}
             </div>
           ))}
         </section>
@@ -106,6 +138,7 @@ function Applied() {
           {["applied", "shortlisted"].includes(a.status) && <button className="btn ghost small" onClick={() => act(() => api(`/applications/${a.id}`, { method: "PATCH", body: { status: "withdrawn" } }))}>Withdraw</button>}
           {["accepted", "completed"].includes(a.status) && !a.reviewed &&
             <Stars onRate={(n, c) => act(() => api("/reviews", { method: "POST", body: { application_id: a.id, stars: n, comment: c } }))} />}
+          {a.reported ? <p className="muted small">🚩 You reported this job poster. The admins have it.</p> : <Report appId={a.id} as="applicant" done={load} />}
         </section>
       ))}
     </div>

@@ -70,7 +70,7 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
   const commands = [
     { command: "jobs", description: "🔎 Find jobs" }, { command: "alerts", description: "🔔 Job alerts" },
     { command: "post", description: "✍️ Post a job" }, { command: "my", description: "📋 My listings" },
-    { command: "profile", description: "👤 My profile" }, { command: "event", description: "📅 Submit a medical event" },
+    { command: "profile", description: "👤 My profile" }, { command: "event", description: "📅 Submit a medical event" }, { command: "report", description: "🚩 Report a problem" },
     { command: "privacy", description: "🔐 Privacy, export, delete" }, { command: "feedback", description: "💬 Feedback & support (private)" }, { command: "help", description: "Menu" },
   ];
   await tg.call("setMyCommands", { commands, scope: { type: "all_private_chats" } });
@@ -204,7 +204,7 @@ export async function runSetup(tg: Tg, sql: Sql, o: SetupOpts) {
     }
     const bot = (out.bot as { username?: string } | undefined)?.username ?? "GPLocumJomBot";
     await pin("feedback", FEEDBACK_PIN.replace("{bot}", bot), fid,
-      { inline_keyboard: [[{ text: "💬 Send feedback privately", url: `https://t.me/${bot}?start=fb` }]] });
+      { inline_keyboard: [[{ text: "💬 Send feedback privately", url: `https://t.me/${bot}?start=fb` }], [{ text: "🚩 Report a member", url: `https://t.me/${bot}?start=rep` }]] });
     log.push("✔ feedback + support pinned");
   }
   log.push("✔ rules + how-to pinned");

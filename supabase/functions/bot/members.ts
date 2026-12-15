@@ -32,13 +32,13 @@ export async function memberCommand(ctx: Ctx, adminId: number, cmd: string, arg:
 
   if (cmd === "/member") {
     const [p] = t.profileId ? await ctx.sql`select p.*, (select array_agg(role || coalesce(' ' || years_experience || 'y', '')) from profile_roles where profile_id = p.id) roles,
-        (select count(*) from listings where poster_id = p.id)::int listings, (select count(*) from applications where applicant_id = p.id)::int applications
+        (select count(*) from risk_flags where subject_profile_id = p.id)::int reports_against, (select count(*) from listings where poster_id = p.id)::int listings, (select count(*) from applications where applicant_id = p.id)::int applications
         from profiles p where p.id = ${t.profileId}` : [];
     const joins = await ctx.sql`select status, created_at, reasons from join_requests where tg_user_id = ${t.tg} order by created_at desc limit 3`;
     const [ban] = await ctx.sql`select reason, created_at banned_at from banned_tg_users where tg_user_id = ${t.tg}`;
     const lines = [`<b>👤 ${esc(t.name)}</b> · <code>${t.tg}</code>`];
     if (p) lines.push(`Roles: ${esc((p.roles ?? [p.role]).filter(Boolean).join(", ") || "—")}`,
-      `Strikes: ${p.strikes} · Listings: ${p.listings} · Applications: ${p.applications}`, `Started bot: ${p.tg_started_bot ? "yes" : "no"} · Onboarded: ${p.onboarded_at ? "yes" : "no"}`);
+      `Strikes: ${p.strikes} · Reports against: ${p.reports_against} · Listings: ${p.listings} · Applications: ${p.applications}`, `Started bot: ${p.tg_started_bot ? "yes" : "no"} · Onboarded: ${p.onboarded_at ? "yes" : "no"}`);
     else lines.push("Not known to the bot yet (never posted or opened the bot).");
     if (ban) lines.push(`⛔ Banned ${new Date(ban.banned_at).toISOString().slice(0, 10)}: ${esc(ban.reason ?? "")}`);
     for (const j of joins) lines.push(`Join ${new Date(j.created_at).toISOString().slice(0, 10)}: ${j.status} (${esc((j.reasons ?? []).join(", "))})`);

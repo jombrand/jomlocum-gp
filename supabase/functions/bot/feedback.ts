@@ -5,6 +5,7 @@ import { esc } from "../_shared/card.ts";
 import { kb } from "../_shared/tg.ts";
 import { type Ctx, type Profile } from "../_shared/service.ts";
 import { FEEDBACK_ASK } from "../_shared/copy.ts";
+import { deliverReportDm } from "./reports.ts";
 
 // deno-lint-ignore no-explicit-any
 type Any = any;
@@ -32,6 +33,7 @@ export async function onFeedbackMessage(ctx: Ctx, p: Profile, msg: Any) {
 export async function deliverFeedback(ctx: Ctx, id: string): Promise<boolean> {
   const [f] = await ctx.sql`select f.*, p.display_name, p.role, p.tg_username from feedback f left join profiles p on p.id = f.profile_id where f.id = ${id}`;
   if (!f) return false;
+  if (f.kind === "report") return await deliverReportDm(ctx, id);   // D-58: reports get their own admin DM (due-diligence buttons)
   const head = `💬 <b>Feedback ${f.ref}</b>\nFrom: <a href="tg://user?id=${f.tg_user_id}">${esc(f.display_name ?? "member")}</a>${f.tg_username ? ` (@${esc(f.tg_username)})` : ""}${f.role ? ` · ${esc(f.role)}` : ""}\n\n`;
   const markup = kb([[{ text: "↩️ Reply", data: `adm:fbr:${f.id}` }, { text: "✅ Close", data: `adm:fbc:${f.id}` }]]);
   let ok = false;

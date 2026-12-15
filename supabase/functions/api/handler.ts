@@ -5,6 +5,7 @@ import { verifyInitData, verifyLoginWidget, signSession, verifySession } from ".
 import { moderateListing } from "../_shared/moderate.ts";
 import { missingFields, toSen, type Extracted } from "../_shared/extract.ts";
 import { NOTICE_VERSION } from "../_shared/copy.ts";
+import { submitReport } from "../bot/reports.ts";
 import {
   type Ctx, type Profile, upsertTgProfile, profileByTg, recordConsent, hasConsent, createListing, publishListing,
   setListingStatus, applyToListing, decideApplication, sendCv, logModeration, findDuplicate, audit, syncCard, cardRow,
@@ -169,7 +170,8 @@ async function route(ctx: Ctx, req: Request, m: string, path: string, q: URLSear
             'rating_count', pr.rating_count, 'years_experience', pr.years_experience, 'specialty', pr.specialty,
             'has_cv', pr.cv_file_id is not null,
             'phone', case when a.status in ('accepted','completed') then pr.phone end,
-            'reviewed', exists (select 1 from reviews r where r.application_id = a.id and r.rater_id = ${p.id}))
+            'reviewed', exists (select 1 from reviews r where r.application_id = a.id and r.rater_id = ${p.id}),
+            'reported', exists (select 1 from risk_flags f where f.application_id = a.id and f.reporter_id = ${p.id}))
           order by a.created_at) from applications a join profiles pr on pr.id = a.applicant_id where a.listing_id = l.id), '[]') applicants,
         (select min(slot_date) from listing_slots s where s.listing_id = l.id) first_date
       from listings l where l.poster_id = ${p.id} and l.status <> 'rejected' order by l.created_at desc limit 50`;
@@ -180,7 +182,8 @@ async function route(ctx: Ctx, req: Request, m: string, path: string, q: URLSear
         pl.rate_amount_sen, pl.rate_unit, pl.rate_percent, pl.rate_note, pl.slots, pl.status listing_status,
         case when a.status in ('accepted','completed') then (select json_build_object('name', coalesce(l.contact_name, po.display_name), 'phone', po.phone, 'username', po.tg_username)
           from listings l join profiles po on po.id = l.poster_id where l.ref = pl.ref) end contact,
-        exists (select 1 from reviews r where r.application_id = a.id and r.rater_id = ${p.id}) reviewed
+        exists (select 1 from reviews r where r.application_id = a.id and r.rater_id = ${p.id}) reviewed,
+        exists (select 1 from risk_flags f where f.application_id = a.id and f.reporter_id = ${p.id}) reported
       from applications a join listings l on l.id = a.listing_id join public_listings pl on pl.ref = l.ref
      where a.applicant_id = ${p.id} order by a.created_at desc limit 50`;
   }
@@ -244,6 +247,12 @@ async function route(ctx: Ctx, req: Request, m: string, path: string, q: URLSear
       if (!r.length) throw new HttpError(400, "Cannot withdraw this application.");
     } else throw new HttpError(400, "Unknown status.");
     return { id: seg[1], status: b.status };
+  }
+  if (m === "POST" && seg[0] === "applications" && seg[2] === "report" && seg.length === 3) {   // D-58: same pipeline as the bot's /report
+    const p = await me(ctx, req);
+    const r = await submitReport(ctx, p, seg[1], String(b.category ?? ""), String(b.text ?? "").trim());
+    if (!r.ok) throw new HttpError(400, r.msg);
+    return { ref: r.ref };
   }
   if (m === "POST" && path === "/reviews") {
     const p = await me(ctx, req);

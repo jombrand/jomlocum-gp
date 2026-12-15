@@ -5,6 +5,7 @@
 //  ?job=weekly (Mon 01:00 UTC = 09:00 MYT): jobs digest in group, stats DM to admins, resume stuck members (D-52); &preview=1 = admins only
 //  ?job=backup (1st of month 18:00 UTC): public tables → gzipped JSON in private bucket "backups" (D-51)
 import { expireJoins } from "../bot/members.ts";
+import { runReportTick } from "../bot/reports.ts";
 import { runBackfillMove } from "./backfill_move.ts";
 import { runBackfillCards } from "./backfill_cards.ts";
 import { resumeStuck } from "./resume_stuck.ts";
@@ -66,6 +67,7 @@ export async function runTick(ctx: Ctx) {
   for (const d of dirty) await syncCard(ctx, d.ref);
   const alerts = await flushAlerts(ctx, 300);
   const joinsExpired = await expireJoins(ctx);
+  try { await runReportTick(ctx); } catch (e) { console.error("report tick", e); }   // D-58: scheduled notices, reply deadlines, 12-month expiry
   // drafts the poster never finished: cancel after 48 h (no card exists, nothing to edit)
   await ctx.sql`update listings set status = 'cancelled' where status = 'draft' and created_at < now() - interval '48 hours'`;
   const trash = await ctx.sql`delete from tg_cleanup where delete_after < now() returning chat_id, message_id`;
@@ -80,7 +82,7 @@ export async function runTick(ctx: Ctx) {
            < (now() at time zone 'Asia/Kuala_Lumpur')::date
      limit 50`;
   for (const a of due) {
-    const stars = () => kb([[1, 2, 3, 4, 5].map((n) => ({ text: `${n}⭐`, data: `rv:${a.id}:${n}` }))]);
+    const stars = () => kb([[1, 2, 3, 4, 5].map((n) => ({ text: `${n}⭐`, data: `rv:${a.id}:${n}` })), [{ text: "🚩 Report a problem", data: `rp:s:${a.id}` }]]);
     if (a.ap_ok) await ctx.tg.send(Number(a.ap_tg), `How was your locum for <b>${a.ref}</b>? Rate the clinic:`, { reply_markup: stars() });
     if (a.po_ok) await ctx.tg.send(Number(a.po_tg), `How was the locum for <b>${a.ref}</b>? Rate them:`, { reply_markup: stars() });
     await ctx.sql`update applications set review_prompted_at = now() where id = ${a.id}`;
@@ -103,6 +105,15 @@ export async function handleCron(ctx: Ctx, req: Request) {
   const job = new URL(req.url).searchParams.get("job") ?? "tick";
   if (job === "selftest") return json(await runSelftest(ctx));
   if (job === "invite") return json(await sendInvite(ctx));
+  if (job === "fbreply") {   // ops: admin-style reply to a feedback item (member sees "Reply from LocumJom admin"); report=1 adds the 🚩 Report button
+    const q = new URL(req.url).searchParams;
+    const [f] = await ctx.sql`select id, ref, tg_user_id from feedback where ref = ${q.get("ref") ?? ""}`;
+    if (!f || !q.get("text")) return json({ ok: false, error: "unknown ref or empty text" });
+    const rows = [...(q.get("report") === "1" ? [[{ text: "🚩 Report a member", data: "rp:menu" }]] : []), [{ text: "💬 Write back", data: "fb:new" }]];
+    const r = await ctx.tg.send(Number(f.tg_user_id), `💬 <b>Reply from LocumJom admin</b> · ${f.ref}\n\n${esc(q.get("text")!)}`, { reply_markup: kb(rows) });
+    if (r.ok) await ctx.sql`update feedback set status = 'replied', replied_at = now() where id = ${f.id}`;
+    return json({ ok: !!r.ok, error: r.description ?? null });
+  }
   if (job === "announce_onboard") { const q = new URL(req.url).searchParams; return json(await announceOnboard(ctx, q.get("confirm") === "yes", q.get("v") === "short" ? "short" : "full")); }
   if (job === "backup") return json(await runBackup(ctx));
   if (job === "weekly") return json(await runWeekly(ctx, new URL(req.url).searchParams.get("preview") === "1"));

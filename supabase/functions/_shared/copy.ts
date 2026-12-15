@@ -1,5 +1,5 @@
 // Member-facing copy: professional simple English (D-1). Privacy notice: EN + BM (PDPA 2010 s.7(3)).
-export const NOTICE_VERSION = "2026-12-v3";
+export const NOTICE_VERSION = "2026-12-v4";
 
 /** Sister group (owner 10 Dec: always cross-market the other LocumJom group). */
 /** D-G3: group title = product name. Set by setup (group phase) when it differs. */
@@ -90,6 +90,7 @@ Courses, CPD and events → <b>📅 Medical Events</b> (admin approves before it
 4. No requirements based on race or religion. Language, gender and marital preferences are fine.
 5. Rate or salary must include a number. The amount is your choice.
 6. Be respectful. Repeated breaks = removal (admins review after 3 strikes).
+7. No-shows, unpaid work or false ads: report with /report. Admins review; confirmed breaches may be published as a community notice in 💬 Feedback &amp; Support.
 
 <b>Check before you engage</b>
 LocumJom is a notice board. We do not verify listings, profiles or registration numbers (MMC, APC, SSM, KKM). Job posters: check the applicant's MMC / APC yourself before engaging. Applicants: check the job and the clinic. LocumJom is not liable for wrong or false information posted by members.
@@ -224,7 +225,10 @@ Found an error, have a suggestion, or need help? Tap the button below and write 
 
 Please don't DM admins directly. Using this button means every message is tracked and answered.
 
-<i>Mesej anda dihantar secara peribadi kepada admin melalui bot. Hanya anda dan admin boleh melihatnya.</i>`;
+🚩 <b>Report a member</b>
+Applied for or posted a job and something went wrong? Job posters can report applicants (no-show, false APC or experience, abuse). Applicants can report job posters (false advertising, unpaid or late payment, abuse). Tap <b>🚩 Report a member</b>, or use <b>My jobs</b> on the web app. Admins review every report privately, and the other person gets a chance to reply. Confirmed breaches may lead to a ban or restriction and a community notice in this topic.
+
+<i>Mesej anda dihantar secara peribadi kepada admin melalui bot. Hanya anda dan admin boleh melihatnya. Untuk melaporkan ahli (tidak hadir, iklan palsu, tidak bayar), tekan 🚩 Report a member.</i>`;
 
 export const FEEDBACK_ASK = `💬 <b>Write your feedback</b>
 Type your message: an error, a suggestion or a question. A screenshot is welcome (send it as a photo with a caption).

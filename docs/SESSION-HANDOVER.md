@@ -28,6 +28,7 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 - Dev backlog (not blocking): ANTHROPIC_API_KEY (Claude moderation), first live post→apply→accept run (needs non-admin account; admins' group posts are ignored by design), Phase 3 payments (ToyyibPay/Billplz).
 
 ## Open (owner)
+- **D-58 port (reports + community notices)**: see D-58 (GP) in DECISIONS.
 - **D-57 LIVE 14 Dec** (owner OK): migration 0021 applied, bot v11 / api v10 / cron v15, setup phase=group re-run (Rules pin edited in place: spam = instant ban). Owner to smoke-test with a non-admin account.
 1. ✔ Both admins started the bot.
 - Brand: LocumJom (D-G3), GP LocumJom / Dental LocumJom, cross-marketing (D-G2). Dental session notified to mirror.
