@@ -204,12 +204,12 @@ async function composeNotice(ctx: Ctx, rfId: string): Promise<string | null> {
 }
 
 /** Posts the stored/composed notice in the 💬 Feedback & Support topic (silent). */
-async function postNotice(ctx: Ctx, rfId: string, actor: string): Promise<boolean> {
+async function postNotice(ctx: Ctx, rfId: string, actor: string, where: "feedback" | "general" = "feedback"): Promise<boolean> {
   const [rf] = await ctx.sql`select notice_text from risk_flags where id = ${rfId} and announced_at is null and notice_removed_at is null and outcome in ('banned', 'restricted')`;
   if (!rf) return false;
   const text = rf.notice_text ?? await composeNotice(ctx, rfId);
   if (!text) return false;
-  const t = await topic(ctx, "feedback");
+  const t = where === "general" ? undefined : await topic(ctx, "feedback");   // General topic = no thread id
   const r = await ctx.tg.send(t?.chat_id ?? ctx.env.TG_GROUP_ID, text, { message_thread_id: t?.thread_id, disable_notification: true });
   if (!r.ok || !r.result) return false;
   await ctx.sql`update risk_flags set notice_text = ${text}, notice_tg_message_id = ${r.result.message_id}, announced_at = now(), notice_due_at = null, notice_hold = false where id = ${rfId}`;
@@ -345,4 +345,26 @@ export async function runReportTick(ctx: Ctx) {
   // 3. notices expire after 12 months
   for (const r of await ctx.sql`update risk_flags set notice_removed_at = now() where announced_at < now() - interval '12 months' and notice_removed_at is null and notice_tg_message_id is not null returning notice_tg_message_id`)
     await ctx.tg.del(ctx.env.TG_GROUP_ID, Number(r.notice_tg_message_id));
+}
+
+/** Ops path (cron job `rfdecide`): the owner's decision on a report without tapping the DM buttons. Same effects as adm:rfr7/rfr30 + adm:rfn. */
+export async function opsDecide(ctx: Ctx, ref: string, o: { days: 7 | 30; category?: string; announce?: "feedback" | "general" }) {
+  const [rf] = await ctx.sql`
+    select rf.id, rf.status, rf.category, rf.subject_profile_id, rf.reporter_id, rf.feedback_id, sub.tg_user_id sub_tg, sub.tg_started_bot sub_started,
+           rep.tg_user_id rep_tg, rep.tg_started_bot rep_started
+      from risk_flags rf join profiles sub on sub.id = rf.subject_profile_id join profiles rep on rep.id = rf.reporter_id where rf.ref = ${ref}`;
+  if (!rf || !["open", "reply_requested"].includes(rf.status)) return { ok: false, error: "unknown or already decided" };
+  if (o.category && Object.values(CODE_CAT).includes(o.category)) await ctx.sql`update risk_flags set category = ${o.category} where id = ${rf.id}`;
+  const [{ cat }] = await ctx.sql`select category cat from risk_flags where id = ${rf.id}`;
+  const reasonText = CAT_LABEL[cat];
+  await ctx.sql`update profiles set restricted_until = now() + ${o.days}::int * interval '1 day' where id = ${rf.subject_profile_id}`;
+  await mute(ctx, 0, Number(rf.sub_tg), o.days * 24);
+  await ctx.sql`update risk_flags set status = 'upheld', outcome = 'restricted', decided_at = now() where id = ${rf.id}`;
+  await DM(ctx, rf.sub_tg, rf.sub_started, `Your account is restricted for ${o.days} days after report ${ref} (${reasonText}): you cannot apply for or post jobs, and you are muted in the group. To appeal, send /feedback and quote the reference.`);
+  await audit(ctx, "ops", "report_upheld", "risk_flag", rf.id, { outcome: `restricted ${o.days}d`, via: "ops" });
+  let posted = false;
+  if (o.announce) posted = await postNotice(ctx, rf.id, "ops", o.announce);
+  await ctx.sql`update feedback set status = 'closed' where id = ${rf.feedback_id}`;
+  await DM(ctx, rf.rep_tg, rf.rep_started, `🚩 Report <b>${ref}</b>: we reviewed it and the admins took action: the member is restricted for ${o.days} days${posted ? " and a community notice was posted in the group" : ""}. Thank you for helping keep the group safe.`);
+  return { ok: true, posted };
 }

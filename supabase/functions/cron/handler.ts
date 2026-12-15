@@ -5,7 +5,7 @@
 //  ?job=weekly (Mon 01:00 UTC = 09:00 MYT): jobs digest in group, stats DM to admins, resume stuck members (D-52); &preview=1 = admins only
 //  ?job=backup (1st of month 18:00 UTC): public tables → gzipped JSON in private bucket "backups" (D-51)
 import { expireJoins } from "../bot/members.ts";
-import { runReportTick } from "../bot/reports.ts";
+import { runReportTick, opsDecide } from "../bot/reports.ts";
 import { runBackfillMove } from "./backfill_move.ts";
 import { runBackfillCards } from "./backfill_cards.ts";
 import { resumeStuck } from "./resume_stuck.ts";
@@ -105,6 +105,11 @@ export async function handleCron(ctx: Ctx, req: Request) {
   const job = new URL(req.url).searchParams.get("job") ?? "tick";
   if (job === "selftest") return json(await runSelftest(ctx));
   if (job === "invite") return json(await sendInvite(ctx));
+  if (job === "rfdecide") {   // ops: owner-decided restriction on a report (ref, days=7|30, category?, announce=feedback|general)
+    const q = new URL(req.url).searchParams;
+    const a = q.get("announce");
+    return json(await opsDecide(ctx, q.get("ref") ?? "", { days: q.get("days") === "7" ? 7 : 30, category: q.get("category") ?? undefined, announce: a === "general" || a === "feedback" ? a : undefined }));
+  }
   if (job === "fbreply") {   // ops: admin-style reply to a feedback item (member sees "Reply from LocumJom admin"); report=1 adds the 🚩 Report button
     const q = new URL(req.url).searchParams;
     const [f] = await ctx.sql`select id, ref, tg_user_id from feedback where ref = ${q.get("ref") ?? ""}`;

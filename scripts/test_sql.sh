@@ -25,5 +25,6 @@ $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0019_fill_survey_weekl
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0020_no_verification.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0021_strike_review.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0022_reports.sql
+$PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0023_restrict_promos_events.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/seed/seed.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/rules.sql
