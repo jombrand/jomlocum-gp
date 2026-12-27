@@ -395,10 +395,6 @@ APC valid until: 31/12/2027`));
     }));
     return { status: r.status, body: await r.json() };
   };
-  const pub = await call("GET", "/listings?role=ca");
-  assertEquals(pub.status, 200);
-  assert(pub.body.length >= 1);
-  assert(!JSON.stringify(pub.body).includes("raw_text") && !JSON.stringify(pub.body).includes("+60"), "no PII in public search");
   const auth = await call("POST", "/auth", { initData: await buildInitData({ id: clinic.id, first_name: "Klinik Senyum" }, env.TG_BOT_TOKEN) });
   assertEquals(auth.status, 200);
   const tok = auth.body.token;
@@ -406,12 +402,18 @@ APC valid until: 31/12/2027`));
   const bad = await call("POST", "/auth", { initData: "user=%7B%22id%22%3A1%7D&auth_date=1&hash=00" });
   assertEquals(bad.status, 401);
   const [kl] = await sql`select id from regions where slug = 'kuala-lumpur' and level = 1`;
+  const ahead = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);   // real future date (web API checks the real clock)
   const posted = await call("POST", "/listings", { kind: "locum_vacancy", role_needed: "doctor", clinic_name: "Klinik Senyum Bangsar",
-    state_id: kl.id, rate_rm: "45", rate_unit: "hour", slots: [{ date: "2026-12-28", part: "full_day" }] }, tok);
+    state_id: kl.id, rate_rm: "45", rate_unit: "hour", slots: [{ date: ahead(2), part: "full_day" }] }, tok);
   assertEquals(posted.status, 200, JSON.stringify(posted.body));
   assertEquals(posted.body.status, "open");
+  // public search (no PII). Runs on this fresh, future-dated listing: SQL drops past dates by the real date, the test clock is fixed.
+  const pub = await call("GET", "/listings?role=doctor");
+  assertEquals(pub.status, 200);
+  assert(pub.body.some((l: { ref: string }) => l.ref === posted.body.ref), "fresh listing is in public search");
+  assert(!JSON.stringify(pub.body).includes("raw_text") && !JSON.stringify(pub.body).includes("+60"), "no PII in public search");
   const noRate = await call("POST", "/listings", { kind: "locum_vacancy", role_needed: "doctor", clinic_name: "K", state_id: kl.id,
-    slots: [{ date: "2026-12-29", part: "full_day" }] }, tok);
+    slots: [{ date: ahead(3), part: "full_day" }] }, tok);
   assertEquals(noRate.status, 400);
   const drAuth = (await call("POST", "/auth", { initData: await buildInitData({ id: dr.id, first_name: "Aisyah" }, env.TG_BOT_TOKEN) })).body.token;
   const ap = await call("POST", `/listings/${posted.body.ref}/apply`, { message: "Available all day" }, drAuth);
