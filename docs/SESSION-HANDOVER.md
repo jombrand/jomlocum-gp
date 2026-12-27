@@ -28,6 +28,7 @@ Forked from dental `jombrand/jomlocum` (own session). Decision D-G1 in `docs/DEC
 - Dev backlog (not blocking): ANTHROPIC_API_KEY (Claude moderation), first live post→apply→accept run (needs non-admin account; admins' group posts are ignored by design), Phase 3 payments (ToyyibPay/Billplz).
 
 ## Open (owner)
+- **F0007 + 0025 + phone nudge LIVE 27 Dec** (owner OK): migrations 0025 (revoke exec: anon/auth 0/29) + 0026, bot v14 / api v13 / cron v17→18, smoke: api 200, 413 on >100 KB, bot 200, tick 200, selftest ok, webhook clean. main/web NOT merged (dental asked): web No-show badge pending next main merge.
 - **D-58b LIVE 15 Dec**: migration 0023 (restriction blocks promos/events), bot v13 / api v12 / cron v17, selftest ok.
 - **D-58 LIVE 15 Dec** (owner OK in GP session): migration 0022, bot v12 / api v11 / cron v16, main 50d16ad → Pages (privacy v4 live), setup phase=group (Rules rule 7, Feedback pin 🚩 Report a member, /report command), selftest ok.
 - **D-57 LIVE 14 Dec** (owner OK): migration 0021 applied, bot v11 / api v10 / cron v15, setup phase=group re-run (Rules pin edited in place: spam = instant ban). Owner to smoke-test with a non-admin account.
