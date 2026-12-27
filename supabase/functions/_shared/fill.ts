@@ -43,11 +43,27 @@ export async function sendFillChecks(ctx: Ctx, limit = 20) {
 }
 
 /** Button answer. Returns the follow-up ref if we should ask "what would have helped?". */
-export async function onFillAnswer(ctx: Ctx, profileId: string, kind: "fc" | "fs", pick: string, ref: string): Promise<{ text: string; askWhy: boolean }> {
+export async function onFillAnswer(ctx: Ctx, profileId: string, kind: "fc" | "fs", pick: string, ref: string): Promise<{ text: string; askWhy: boolean; markup?: unknown }> {
   const [l] = await ctx.sql`select id, status from listings where ref = ${ref} and poster_id = ${profileId}`;
   if (!l) return { text: "That post isn't yours or no longer exists.", askWhy: false };
   if (kind === "fc" && pick === "s") return { text: `👍 ${ref} stays open. Good luck! Mark it filled any time from /my.`, askWhy: false };
-  const source = pick === "j" ? "jomlocum" : pick === "o" ? "outside" : "none";
+  let source = pick === "j" ? "jomlocum" : pick === "o" ? "outside" : "none";
+  // F0007: "via LocumJom" must point at a real applicant, otherwise the job can never be completed or rated.
+  if (source === "jomlocum") {
+    const [hit] = await ctx.sql`select count(*) filter (where status in ('accepted','completed'))::int hired, count(*) filter (where status in ('applied','shortlisted'))::int waiting from applications where listing_id = ${l.id}`;
+    if (!hit.hired) {
+      if (hit.waiting) {
+        const who = await ctx.sql`select a.id, pr.display_name from applications a join profiles pr on pr.id = a.applicant_id where a.listing_id = ${l.id} and a.status in ('applied','shortlisted') order by a.created_at limit 8`;
+        return { text: `Who did you hire for <b>${ref}</b>? Tap their name so the job can be completed and rated.`, askWhy: false,
+          markup: kb([...who.map((w) => [{ text: `✅ ${String(w.display_name ?? "Applicant").slice(0, 40)}`, data: `acc:${w.id}` }]), [{ text: "🔁 Found elsewhere", data: `${kind}:o:${ref}` }]]) };
+      }
+      source = "outside";   // nobody applied through LocumJom: record honestly
+      const head = kind === "fc" && l.status === "open" ? `🔴 ${ref} marked filled. ` : "";
+      await ctx.sql`update listings set fill_source = ${source}, fill_answered_at = now() where id = ${l.id}`;
+      if (kind === "fc" && l.status === "open") await setListingStatus(ctx, ref, profileId, "filled");
+      return { text: `${head}Nobody applied for ${ref} through LocumJom, so it is recorded as found elsewhere. Ask your locum to tap Apply on the card next time: then you can mark the job completed and rate them.`, askWhy: false };
+    }
+  }
   await ctx.sql`update listings set fill_source = ${source}, fill_answered_at = now() where id = ${l.id}`;
   if (kind === "fc" && l.status === "open") await setListingStatus(ctx, ref, profileId, "filled");
   const head = kind === "fc" ? `🔴 ${ref} marked filled and the card was updated.` : "🙏 Thanks!";

@@ -5,7 +5,7 @@ import { esc, renderCard, cardKeyboard } from "../_shared/card.ts";
 import { CONSENT_Q, NOTICE_VERSION, PRIVACY_SHORT, SEGMENTS, WELCOME, R_REPLY, CV_PROMPT, CV_SAVED, CV_BAD, CV_PHOTO } from "../_shared/copy.ts";
 import { friendly } from "../_shared/db.ts";
 import {
-  type Ctx, type Profile, upsertTgProfile, profileByTg, recordConsent, hasConsent, applyToListing, decideApplication,
+  type Ctx, type Profile, upsertTgProfile, profileByTg, recordConsent, hasConsent, applyToListing, decideApplication, markOutcome,
   setListingStatus, cardRow, listingLine, publishListing, syncCard, syncEvent, refreshCalendar, audit, applicantSummary,
   sendCv, CV_MIME, CV_MAX_BYTES, postBlock, addPostRole, normPhone,
 } from "../_shared/service.ts";
@@ -523,6 +523,10 @@ async function manageListing(ctx: Ctx, p: Profile, ref: string) {
       [{ text: "📋 Open in app", web_app: `${ctx.env.WEB_URL}/#/my` }],
     ]),
   });
+  for (const a of apps.filter((a) => a.status === "accepted")) {   // F0007: completion works from the bot, whatever the listing status
+    await ctx.tg.send(tgId, `${applicantSummary(a as never)}\n\n✅ Accepted. After the job:`, {
+      reply_markup: kb([[{ text: "✅ Job completed", data: `jd:c:${a.id}` }, { text: "🚫 No-show", data: `jd:n:${a.id}` }], [{ text: "🚩 Report", data: `rp:s:${a.id}` }]]) });
+  }
   for (const a of apps.filter((a) => ["applied", "shortlisted"].includes(a.status))) {
     await ctx.tg.send(tgId, applicantSummary(a as never), {
       reply_markup: kb([[{ text: "✅ Accept", data: `acc:${a.id}` }, { text: "❌ Decline", data: `dec:${a.id}` }],
@@ -684,10 +688,16 @@ async function onCallback(ctx: Ctx, cq: Any) {
       return;
     case "fc": case "fs": {   // D-52 fill check / survey
       const r = await onFillAnswer(ctx, p.id, parts[0], parts[1], parts[2]);
-      await ctx.tg.edit(chat, cq.message.message_id, r.text);
+      await ctx.tg.edit(chat, cq.message.message_id, r.text, r.markup ? { reply_markup: r.markup } : {});
       if (r.askWhy) await setStep(ctx, chat, "fill_why", { ref: parts[2] });
       return;
     }
+    case "jd":   // F0007: poster records the outcome of an accepted job
+      try {
+        await markOutcome(ctx, parts[2], p.id, parts[1] === "c" ? "completed" : "no_show");
+        await ctx.tg.edit(chat, cq.message.message_id, `${cq.message.text ?? ""}\n\n→ ${parts[1] === "c" ? "✅ Marked completed" : "🚫 Marked no-show"}${parts[1] === "n" ? ". Use 🚩 Report if you want the admins to look into it." : ". You can rate them too."}`);
+      } catch (e) { await ctx.tg.send(chat, esc(friendly(e))); }
+      return;
     case "my": return await manageListing(ctx, p, parts[1]);
     case "apc": {   // D-48 Yes/No (old buttons apc:YYYY-12-31:ref still work)
       if (/^\d{4}-\d{2}-\d{2}$/.test(parts[1])) { await ctx.tg.edit(chat, cq.message.message_id, "🪪 APC active ✓"); return await onApcAnswer(ctx, p, true, Number(parts[1].slice(0, 4)), parts[2]); }

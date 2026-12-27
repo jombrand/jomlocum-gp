@@ -8,7 +8,7 @@ import { NOTICE_VERSION } from "../_shared/copy.ts";
 import { submitReport } from "../bot/reports.ts";
 import {
   type Ctx, type Profile, upsertTgProfile, profileByTg, recordConsent, hasConsent, createListing, publishListing,
-  setListingStatus, applyToListing, decideApplication, sendCv, logModeration, findDuplicate, audit, syncCard, cardRow,
+  setListingStatus, applyToListing, decideApplication, markOutcome, sendCv, logModeration, findDuplicate, audit, syncCard, cardRow,
 } from "../_shared/service.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -56,6 +56,7 @@ export async function handleApi(ctx: Ctx, req: Request): Promise<Response> {
   try {
     const url = new URL(req.url);
     const path = url.pathname.replace(/^.*?\/api(?=\/|$)/, "") || "/";
+    if (Number(req.headers.get("content-length") ?? 0) > 100_000) throw new HttpError(413, "Request too large.");   // audit: JSON bodies are small; no uploads here
     const body = ["POST", "PATCH"].includes(req.method) ? await req.json().catch(() => ({})) : {};
     const out = await route(ctx, req, req.method, path, url.searchParams, body);
     return json(out, 200, h);
@@ -238,7 +239,9 @@ async function route(ctx: Ctx, req: Request, m: string, path: string, q: URLSear
   if (m === "PATCH" && seg[0] === "applications" && seg.length === 2) {
     const p = await me(ctx, req);
     if (b.status === "accepted" || b.status === "declined") await decideApplication(ctx, seg[1], p, b.status === "accepted", isAdmin(ctx, p));
-    else if (["shortlisted", "completed", "no_show"].includes(b.status)) {
+    else if (b.status === "completed" || b.status === "no_show") {
+      try { await markOutcome(ctx, seg[1], p.id, b.status); } catch { throw new HttpError(403, "Only an accepted applicant on your own listing can be marked."); }
+    } else if (b.status === "shortlisted") {
       const r = await sql`update applications a set status = ${b.status}::app_status from listings l
           where a.id = ${seg[1]} and l.id = a.listing_id and l.poster_id = ${p.id} returning a.id`;
       if (!r.length) throw new HttpError(403, "Not your listing.");

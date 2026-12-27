@@ -263,6 +263,13 @@ export function applicantSummary(p: Partial<Profile>): string {
   return lines.join("\n");
 }
 
+/** F0007: poster records the outcome of an accepted job (bot + web share this). */
+export async function markOutcome(ctx: Ctx, appId: string, posterId: string, status: "completed" | "no_show") {
+  const r = await ctx.sql`update applications a set status = ${status}::app_status from listings l
+      where a.id = ${appId} and l.id = a.listing_id and l.poster_id = ${posterId} and a.status in ('accepted','completed','no_show') returning a.id`;
+  if (!r.length) throw Object.assign(new Error("Only an accepted applicant on your own listing can be marked."), { code: "P0001" });
+}
+
 export async function decideApplication(ctx: Ctx, appId: string, actor: Profile, accept: boolean, isAdmin = false) {
   const [a] = await ctx.sql`
     select a.id, a.status, a.slot_date::text slot_date, l.ref, l.poster_id, l.clinic_name, l.contact_name, ap.tg_user_id ap_tg, ap.phone ap_phone, ap.display_name ap_name,

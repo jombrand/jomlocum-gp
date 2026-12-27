@@ -673,7 +673,7 @@ Deno.test({ name: "D-52: locum fill check + survey, group nudge, weekly digest/s
   assertEquals(n1.fill_note, "More Clinic Assistants in Klang please");
   await handleUpdate(ctx, cb(pu, `fs:j:${passed}`));
   const [s2] = await sql`select fill_source from listings where ref = ${passed}`;
-  assertEquals(s2.fill_source, "jomlocum");
+  assertEquals(s2.fill_source, "outside", "F0007: 'via LocumJom' with no applicant on record is not credited to LocumJom");
   await handleUpdate(ctx, cb(user(5299, "Stranger"), `fc:j:${far}`));
   const [s3] = await sql`select status, fill_source from listings where ref = ${far}`;
   assertEquals([s3.status, s3.fill_source], ["open", null], "only the poster can answer");
@@ -735,5 +735,57 @@ Deno.test({ name: "GP-1: medical assistant role — MA job asks experience (no A
   await sql`update profiles set years_experience = 1 where tg_user_id = ${ca.id}`;
   await handleUpdate(ctx, cb(ca, `ap:${l.ref}`));
   assert(calls.some((c) => c.body.chat_id === ca.id && String(c.body.text).includes("medical assistants only")), "CA blocked from MA job");
+  await sql.end();
+});
+
+Deno.test({ name: "F0007: poster completes/no-shows from the bot; 'filled via LocumJom' needs a real applicant", ignore: !DB, sanitizeResources: false, sanitizeOps: false }, async () => {
+  const sql = postgres(DB!, { prepare: false, max: 2, types: { bigint: postgres.BigInt }, transform: { undefined: null }, onnotice: () => {} });
+  const { tg, calls } = fakeTg();
+  const ctx: Ctx = { sql: sql as any, tg, env, now: () => new Date("2026-12-09T04:00:00Z") };
+  const [st] = await sql`select id from regions where slug = 'selangor' and level = 1`;
+  const [po] = await sql`insert into profiles (tg_user_id, role, segment, display_name, phone, tg_started_bot) values (5701, 'clinic', 'clinic_provider', 'Klinik F7', '+60123000057', true) returning id`;
+  await sql`select fn_save_clinic(${po.id}, 'Klinik Keluarga F7', '03-5757 5757', 'f7@klinik.my')`;
+  const [ap] = await sql`insert into profiles (tg_user_id, role, segment, display_name, phone, tg_started_bot) values (5702, 'ca', 'locum_ca', 'CA F7', '+60123000058', true) returning id`;
+  await sql`update profiles set onboarded_at = now() where id = ${ap.id}`;
+  const mk = async () => {
+    const [l] = await sql`insert into listings (kind, role_needed, poster_id, clinic_name, state_id, rate_amount_sen, rate_unit, status, source)
+      values ('locum_vacancy', 'ca', ${po.id}, 'Klinik Keluarga F7', ${st.id}, 1500, 'hour', 'draft', 'web') returning id, ref`;
+    await sql`insert into listing_slots (listing_id, slot_date, part) values (${l.id}, '2026-12-10', 'full_day')`;
+    await sql`update listings set status = 'open', posted_at = now() - interval '3 days', expires_at = now() + interval '30 days' where id = ${l.id}`;
+    return l as { id: string; ref: string };
+  };
+  const pu = user(5701, "Clinic");
+
+  // 1) "yes via LocumJom" with nobody who applied → recorded as outside, honest message, listing filled
+  const a = await mk();
+  calls.length = 0;
+  await handleUpdate(ctx, cb(pu, `fc:j:${a.ref}`));
+  const [la] = await sql`select status, fill_source from listings where id = ${a.id}`;
+  assertEquals([la.status, la.fill_source], ["filled", "outside"], "no applicant → not credited to LocumJom");
+  assert(calls.some((c) => c.method === "editMessageText" && /Nobody applied/.test(String(c.body.text))), "poster told why");
+
+  // 2) applicant waiting → poster is asked who, taps name (acc) → accepted → can complete from the bot
+  const b = await mk();
+  const [app] = await sql`insert into applications (listing_id, applicant_id) values (${b.id}, ${ap.id}) returning id`;
+  calls.length = 0;
+  await handleUpdate(ctx, cb(pu, `fc:j:${b.ref}`));
+  const ask = calls.find((c) => c.method === "editMessageText");
+  assert(ask && btns(ask).some((x) => x.callback_data === `acc:${app.id}`), "asks which applicant");
+  const [lb] = await sql`select fill_source from listings where id = ${b.id}`;
+  assertEquals(lb.fill_source, null, "not credited until a person is picked");
+  await handleUpdate(ctx, cb(pu, `acc:${app.id}`));
+  calls.length = 0;
+  await handleUpdate(ctx, dm(pu, "/my"));
+  await handleUpdate(ctx, cb(pu, `my:${b.ref}`));
+  assert(calls.some((c) => btns(c).some((x) => x.callback_data === `jd:c:${app.id}`)), "manage view offers 'Job completed'");
+  await handleUpdate(ctx, cb(pu, `jd:c:${app.id}`));
+  const [r1] = await sql`select status from applications where id = ${app.id}`;
+  assertEquals(r1.status, "completed");
+
+  // 3) no-show works; a stranger cannot mark someone else's application
+  await handleUpdate(ctx, cb(pu, `jd:n:${app.id}`));
+  assertEquals((await sql`select status from applications where id = ${app.id}`)[0].status, "no_show");
+  await handleUpdate(ctx, cb(user(5799, "Stranger"), `jd:c:${app.id}`));
+  assertEquals((await sql`select status from applications where id = ${app.id}`)[0].status, "no_show", "only the poster can record the outcome");
   await sql.end();
 });

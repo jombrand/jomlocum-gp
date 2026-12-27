@@ -84,7 +84,10 @@ export async function runTick(ctx: Ctx) {
   for (const a of due) {
     const stars = () => kb([[1, 2, 3, 4, 5].map((n) => ({ text: `${n}⭐`, data: `rv:${a.id}:${n}` })), [{ text: "🚩 Report a problem", data: `rp:s:${a.id}` }]]);
     if (a.ap_ok) await ctx.tg.send(Number(a.ap_tg), `How was your locum for <b>${a.ref}</b>? Rate the clinic:`, { reply_markup: stars() });
-    if (a.po_ok) await ctx.tg.send(Number(a.po_tg), `How was the locum for <b>${a.ref}</b>? Rate them:`, { reply_markup: stars() });
+    if (a.po_ok) {   // F0007: poster can also record the outcome here (completed / no-show), not only on the web
+      await ctx.tg.send(Number(a.po_tg), `Did the locum for <b>${a.ref}</b> work out?`, { reply_markup: kb([[{ text: "✅ Job completed", data: `jd:c:${a.id}` }, { text: "🚫 No-show", data: `jd:n:${a.id}` }]]) });
+      await ctx.tg.send(Number(a.po_tg), `How was the locum for <b>${a.ref}</b>? Rate them:`, { reply_markup: stars() });
+    }
     await ctx.sql`update applications set review_prompted_at = now() where id = ${a.id}`;
   }
   const { notified: admin_alerts } = await adminWatch(ctx);

@@ -27,6 +27,7 @@ run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0020_no_verif
 run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0021_strike_review.sql" >/dev/null
 run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0022_reports.sql" >/dev/null
 run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0023_restrict_promos_events.sql" >/dev/null
+run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/migrations/0025_revoke_public_exec.sql" >/dev/null
 run_psql -q -v ON_ERROR_STOP=1 -d $DB -f "$PWD/supabase/seed/seed.sql" >/dev/null
 run_psql -q -d postgres -c "alter user $PGU password '${PGPASSWORD:-postgres}'" >/dev/null
 TEST_DB=jl_test PSQL=run_psql bash -c "$(declare -f run_psql); PGU=$PGU; $(sed -n '/^DB=/,$p' scripts/test_sql.sh)"

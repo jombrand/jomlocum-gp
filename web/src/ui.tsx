@@ -26,7 +26,7 @@ export function Chip({ on, children, onClick }: { on: boolean; children: ReactNo
 
 export function Badge({ status }: { status: string }) {
   const map: Record<string, string> = { open: "Open", filled: "Filled", expired: "Expired", cancelled: "Cancelled", pending_review: "In review",
-    draft: "Draft", applied: "Applied", shortlisted: "Shortlisted", accepted: "Accepted", declined: "Declined", withdrawn: "Withdrawn", completed: "Completed" };
+    draft: "Draft", applied: "Applied", shortlisted: "Shortlisted", accepted: "Accepted", declined: "Declined", withdrawn: "Withdrawn", completed: "Completed", no_show: "No-show" };
   return <span className={`badge b-${status}`}>{map[status] ?? status}</span>;
 }
 
