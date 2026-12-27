@@ -789,3 +789,23 @@ Deno.test({ name: "F0007: poster completes/no-shows from the bot; 'filled via Lo
   assertEquals((await sql`select status from applications where id = ${app.id}`)[0].status, "no_show", "only the poster can record the outcome");
   await sql.end();
 });
+
+Deno.test({ name: "Phone nudge: doctor/MA/CA without a number is asked once a week when browsing jobs; students and clinics never", ignore: !DB, sanitizeResources: false, sanitizeOps: false }, async () => {
+  const sql = postgres(DB!, { prepare: false, max: 2, types: { bigint: postgres.BigInt }, transform: { undefined: null }, onnotice: () => {} });
+  const { tg, calls } = fakeTg();
+  const ctx: Ctx = { sql: sql as any, tg, env, now: () => new Date() };
+  await sql`insert into profiles (tg_user_id, role, segment, display_name, tg_started_bot, onboarded_at) values
+    (5801, 'ca', 'locum_ca', 'No Phone', true, now()), (5802, 'doctor', 'gp', 'Has Phone', true, now()),
+    (5803, 'clinic', 'clinic_provider', 'Clinic', true, now()), (5804, 'doctor', 'medical_student', 'Student', true, now())`;
+  await sql`update profiles set phone = '+60123000802' where tg_user_id = 5802`;
+  const asks = (id: number) => calls.filter((c) => c.method === "sendMessage" && c.body.chat_id === id && /add your phone number now/.test(String(c.body.text)));
+  for (const id of [5801, 5802, 5803, 5804]) await handleUpdate(ctx, dm(user(id, "U"), "/jobs"));
+  assertEquals([asks(5801).length, asks(5802).length, asks(5803).length, asks(5804).length], [1, 0, 0, 0]);
+  assert(JSON.stringify(asks(5801)[0].body.reply_markup).includes("request_contact"), "contact-share button");
+  await handleUpdate(ctx, dm(user(5801, "U"), "/jobs"));
+  assertEquals(asks(5801).length, 1, "not again within 7 days");
+  await sql`update profiles set phone_nudge_at = now() - interval '8 days' where tg_user_id = 5801`;
+  await handleUpdate(ctx, dm(user(5801, "U"), "/jobs"));
+  assertEquals(asks(5801).length, 2, "again after 7 days");
+  await sql.end();
+});

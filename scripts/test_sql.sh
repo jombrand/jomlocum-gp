@@ -27,5 +27,6 @@ $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0021_strike_review.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0022_reports.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0023_restrict_promos_events.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0025_revoke_public_exec.sql
+$PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/migrations/0026_phone_nudge.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/seed/seed.sql
 $PSQL -q -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/rules.sql

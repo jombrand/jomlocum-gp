@@ -369,7 +369,19 @@ async function onHomeState(ctx: Ctx, p: Profile, cq: Any, stateId: number) {
 }
 
 // ───────── find jobs ─────────
+/** Phone is required to apply (D-45). Ask once a week, only when a doctor / MA / clinic assistant without a number is browsing jobs (no bulk DMs).
+ *  Medical students / housemen are skipped: they can't be offered as locum doctors. */
+export async function phoneNudge(ctx: Ctx, p: Profile) {
+  if (!["doctor", "ma", "ca"].includes(p.role ?? "") || p.phone || ["medical_student", "houseman"].includes(p.segment ?? "")) return;
+  const [hit] = await ctx.sql`update profiles set phone_nudge_at = now() where id = ${p.id} and phone is null
+      and (phone_nudge_at is null or phone_nudge_at < now() - interval '7 days') returning 1`;
+  if (!hit) return;
+  await ctx.tg.send(Number(p.tg_user_id), "📞 Tip: add your phone number now so applying is one tap. Clinics see it only after they accept you, never in the group.",
+    { reply_markup: { keyboard: [[{ text: "📞 Share my number", request_contact: true }], [{ text: "⏭ Later" }]], resize_keyboard: true, one_time_keyboard: true } });
+}
+
 async function findJobsStart(ctx: Ctx, p: Profile) {
+  await phoneNudge(ctx, p);
   const role = ["doctor", "ca", "ma"].includes(p.role ?? "") ? p.role as "doctor" | "ca" | "ma" : null;
   if (!role) {
     return void await ctx.tg.send(Number(p.tg_user_id), "Which jobs?", { reply_markup: kb([[{ text: ROLE_BTN.doctor, data: "fj:r:doctor" }], [{ text: ROLE_BTN.ma, data: "fj:r:ma" }], [{ text: ROLE_BTN.ca, data: "fj:r:ca" }]]) });
